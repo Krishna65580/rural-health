@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aarogya Sathi — Health Companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --ink:#132A20;
+  --primary:#1E7A4C;
+  --primary-dark:#125336;
+  --accent:#4FAE7C;
+  --accent-dark:#2E8A5B;
+  --alert:#C1443C;
+  --alert-dark:#9E332C;
+  --surface:#EAF6EE;
+  --line: rgba(19,42,32,0.14);
+  --radius: 16px;
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+body.large-text{ font-size:118%; }
+body.high-contrast{ --paper:#FFFFFF; --ink:#000000; --line: rgba(0,0,0,0.35); --surface:#F1F1F1; }
+h1,h2,h3{ font-family:var(--font-display); font-weight:600; margin:0 0 .4em; letter-spacing:-0.01em; }
+p{margin:0 0 .8em;}
+button{ font-family:inherit; cursor:pointer; }
+a{ color:var(--primary-dark); }
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:40;
+  display:flex; align-items:center; gap:12px;
+  padding:10px 16px;
+  background:var(--paper);
+  border-bottom:1px solid var(--line);
+}
+.brand{ display:flex; align-items:center; gap:10px; margin-right:auto; }
+.brand-mark{
+  width:36px;height:36px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, var(--accent), var(--accent-dark));
+  box-shadow:0 0 0 4px rgba(79,174,124,.18);
+  flex:none;
+}
+.brand-text{ display:flex; flex-direction:column; line-height:1.1; }
+.brand-text strong{ font-family:var(--font-display); font-size:1.05rem; }
+.brand-text span{ font-size:.72rem; opacity:.65; }
+
+select.lang-select, .icon-btn{
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--ink);
+  border-radius:999px;
+  padding:8px 12px;
+  font-size:.85rem;
+  font-weight:600;
+}
+.icon-btn{ padding:8px 10px; }
+.sos-btn{
+  background:var(--alert); color:#fff; border:none;
+  border-radius:999px; padding:9px 16px; font-weight:700; font-size:.85rem;
+  letter-spacing:.02em;
+  box-shadow:0 3px 0 var(--alert-dark);
+}
+.sos-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--alert-dark); }
+
+/* ---------- Tabs ---------- */
+.tabnav{
+  display:flex; gap:6px; overflow-x:auto;
+  padding:10px 16px; background:var(--surface);
+  border-bottom:1px solid var(--line);
+  position:sticky; top:57px; z-index:30;
+  scrollbar-width:none;
+}
+.tabnav::-webkit-scrollbar{display:none;}
+.tab-btn{
+  flex:none;
+  background:transparent; border:1px solid transparent;
+  padding:8px 14px; border-radius:999px;
+  font-weight:600; font-size:.86rem; color:var(--ink); opacity:.7;
+  display:flex; align-items:center; gap:6px;
+  white-space:nowrap;
+}
+.tab-btn.active{ background:var(--paper); border-color:var(--line); opacity:1; color:var(--primary-dark); }
+
+main{ max-width:880px; margin:0 auto; padding:20px 16px 90px; }
+.view{ display:none; animation:fade .25s ease; }
+.view.active{ display:block; }
+@keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+.disclaimer{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:12px 14px; font-size:.82rem; opacity:.85; margin-bottom:18px;
+}
+
+.card{
+  background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px; margin-bottom:14px;
+}
+body.high-contrast .card{ background:#fff; }
+
+/* ---------- Hero / Beacon ---------- */
+.hero{ text-align:center; padding:18px 6px 8px; }
+.hero h1{ font-size:1.7rem; }
+.hero p.lede{ max-width:480px; margin:0 auto 18px; opacity:.75; }
+
+.beacon-wrap{ display:flex; justify-content:center; margin:6px 0 18px; }
+.beacon{
+  position:relative;
+  width:96px; height:96px; border-radius:50%;
+  border:none;
+  background:radial-gradient(circle at 38% 32%, var(--accent), var(--accent-dark));
+  color:#fff; font-size:2rem;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 6px 0 var(--accent-dark), 0 8px 22px rgba(79,174,124,.35);
+}
+.beacon.listening{ background:radial-gradient(circle at 38% 32%, #ef6f63, var(--alert-dark)); box-shadow:0 6px 0 var(--alert-dark), 0 8px 22px rgba(193,68,60,.4); }
+.beacon.listening::before, .beacon.listening::after{
+  content:""; position:absolute; inset:-10px; border-radius:50%;
+  border:2px solid var(--alert); opacity:.55; animation:pulse 1.6s ease-out infinite;
+}
+.beacon.listening::after{ animation-delay:.5s; }
+@keyframes pulse{ 0%{ transform:scale(.9); opacity:.6;} 100%{ transform:scale(1.5); opacity:0;} }
+.beacon-label{ text-align:center; font-size:.78rem; opacity:.65; margin-top:-8px; margin-bottom:18px;}
+
+/* ---------- Chat ---------- */
+.chat-window{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px; height:340px; overflow-y:auto; display:flex; flex-direction:column; gap:10px;
+}
+.msg{ max-width:82%; padding:10px 13px; border-radius:14px; font-size:.92rem; }
+.msg.bot{ background:#fff; border:1px solid var(--line); align-self:flex-start; border-bottom-left-radius:4px; }
+.msg.user{ background:var(--primary); color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+.msg.escalate{ background:#FCEDEC; border:1px solid var(--alert); align-self:flex-start; border-bottom-left-radius:4px; }
+.msg.escalate strong{ color:var(--alert-dark); }
+.chat-input-row{ display:flex; gap:8px; margin-top:10px; }
+.chat-input-row input[type=text]{
+  flex:1; padding:12px 14px; border-radius:999px; border:1px solid var(--line);
+  font-family:inherit; font-size:.92rem; background:#fff; color:var(--ink);
+}
+.round-btn{
+  width:44px; height:44px; border-radius:50%; border:none; flex:none;
+  background:var(--primary); color:#fff; font-size:1.1rem;
+}
+.round-btn.mic.on{ background:var(--alert); }
+.send-btn{ background:var(--accent); }
+
+.chip-row{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.chip{
+  background:var(--surface); border:1px solid var(--line); border-radius:999px;
+  padding:7px 13px; font-size:.82rem; font-weight:600;
+}
+
+/* ---------- Forms ---------- */
+label{ display:block; font-size:.8rem; font-weight:700; margin-bottom:5px; opacity:.75; text-transform:uppercase; letter-spacing:.04em;}
+input, select, textarea{
+  width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--line);
+  background:#fff; color:var(--ink); font-family:inherit; font-size:.92rem; margin-bottom:12px;
+}
+.btn{
+  border:none; border-radius:999px; padding:11px 20px; font-weight:700; font-size:.88rem;
+  background:var(--primary); color:#fff; box-shadow:0 3px 0 var(--primary-dark);
+}
+.btn:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--primary-dark);}
+.btn.secondary{ background:var(--surface); color:var(--ink); box-shadow:none; border:1px solid var(--line); }
+.btn.danger{ background:var(--alert); box-shadow:0 3px 0 var(--alert-dark); }
+.btn.small{ padding:7px 14px; font-size:.78rem; }
+.row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media(max-width:520px){ .row2{ grid-template-columns:1fr; } }
+
+.list-item{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); }
+.list-item:last-child{ border-bottom:none; }
+.list-item h3{ font-size:.98rem; margin-bottom:2px; }
+.meta{ font-size:.78rem; opacity:.62; }
+.tag{ display:inline-block; font-size:.7rem; font-weight:700; padding:3px 9px; border-radius:999px; text-transform:uppercase; letter-spacing:.03em; }
+.tag.requested{ background:#FCE9CB; color:#8a5c15; }
+.tag.confirmed{ background:#DCEFE6; color:var(--primary-dark); }
+.tag.completed{ background:var(--surface); color:var(--ink); opacity:.7; }
+.tag.med{ background:#E4E9FB; color:#33408f; }
+.tag.appt{ background:#DCEFE6; color:var(--primary-dark); }
+
+.empty{ text-align:center; padding:30px 10px; opacity:.6; font-size:.9rem; }
+
+/* ---------- Locator ---------- */
+.facility{ display:flex; justify-content:space-between; gap:12px; padding:13px 0; border-bottom:1px solid var(--line); }
+.facility:last-child{ border-bottom:none; }
+.facility .distance{ font-weight:700; color:var(--primary-dark); font-size:.85rem; white-space:nowrap; }
+.map-frame{ width:100%; height:260px; border:1px solid var(--line); border-radius:var(--radius); margin-bottom:14px; }
+
+/* ---------- Emergency ---------- */
+.sos-hero{
+  background:linear-gradient(160deg, var(--alert), var(--alert-dark));
+  color:#fff; border-radius:var(--radius); padding:22px 18px; margin-bottom:16px; text-align:center;
+}
+.sos-hero h2{ color:#fff; }
+.sos-big{
+  width:120px; height:120px; border-radius:50%; margin:10px auto 14px; border:none;
+  background:#fff; color:var(--alert-dark); font-family:var(--font-display); font-weight:700; font-size:1.3rem;
+  box-shadow:0 6px 0 rgba(0,0,0,.18);
+}
+.contact-quickdial{ display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; }
+.qd-btn{ flex:none; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4); color:#fff; border-radius:12px; padding:10px 14px; font-size:.82rem; font-weight:700; }
+
+footer{ text-align:center; padding:22px; font-size:.75rem; opacity:.5; }
+
+/* accessibility bar */
+.a11y-bar{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+@media (prefers-reduced-motion: reduce){ *{ animation-duration:.001ms !important; } }
+:focus-visible{ outline:3px solid var(--primary); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"></div>
+    <div class="brand-text">
+      <strong data-i18n="brand">Aarogya Sathi</strong>
+      <span data-i18n="brandTag">Health Companion</span>
+    </div>
+  </div>
+  <select class="lang-select" id="langSelect" aria-label="Choose language">
+    <option value="en">English</option>
+    <option value="te">తెలుగు</option>
+    <option value="hi">हिंदी</option>
+  </select>
+  <button class="icon-btn" id="a11yToggle" title="Larger text" aria-label="Toggle larger text">Aa</button>
+  <button class="sos-btn" data-tab="emergency" onclick="switchTab('emergency')" data-i18n="sos">SOS</button>
+</div>
+
+<nav class="tabnav" id="tabnav">
+  <button class="tab-btn active" data-tab="chat" onclick="switchTab('chat')">💬 <span data-i18n="tabChat">Ask</span></button>
+  <button class="tab-btn" data-tab="locator" onclick="switchTab('locator')">📍 <span data-i18n="tabLocator">Find Care</span></button>
+  <button class="tab-btn" data-tab="appointments" onclick="switchTab('appointments')">🗓️ <span data-i18n="tabAppt">Appointments</span></button>
+  <button class="tab-btn" data-tab="reminders" onclick="switchTab('reminders')">⏰ <span data-i18n="tabRem">Reminders</span></button>
+  <button class="tab-btn" data-tab="records" onclick="switchTab('records')">📁 <span data-i18n="tabRec">Records</span></button>
+  <button class="tab-btn" data-tab="emergency" onclick="switchTab('emergency')">🚨 <span data-i18n="tabEmg">Emergency</span></button>
+</nav>
+
+<main>
+
+<!-- ================= CHAT / ASK ================= -->
+<section class="view active" id="view-chat">
+  <div class="hero">
+    <h1 data-i18n="heroTitle">What's on your mind today?</h1>
+    <p class="lede" data-i18n="heroLede">Ask about symptoms, medicines, or how to stay healthy. This is general guidance only — not a diagnosis.</p>
+  </div>
+
+  <div class="beacon-wrap">
+    <button class="beacon" id="beaconBtn" aria-label="Hold to speak">🎙️</button>
+  </div>
+  <p class="beacon-label" id="beaconLabel" data-i18n="beaconLabel">Tap the light to speak your question</p>
+
+  <div class="disclaimer" data-i18n="chatDisclaimer">⚕️ This assistant gives general health information only. It cannot diagnose conditions or replace a doctor. In an emergency, use the SOS button.</div>
+
+  <div class="chat-window" id="chatWindow"></div>
+
+  <div class="chip-row" id="chipRow"></div>
+
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" data-i18n-ph="chatPlaceholder" placeholder="Type your question…" onkeydown="if(event.key==='Enter')sendMessage()">
+    <button class="round-btn mic" id="micBtn" onclick="toggleMic()" aria-label="Speak">🎤</button>
+    <button class="round-btn send-btn" onclick="sendMessage()" aria-label="Send">➤</button>
+  </div>
+  <label style="margin-top:12px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:.8rem;text-transform:none;">
+    <input type="checkbox" id="speakToggle" style="width:auto;margin:0;"> <span data-i18n="readAloud">Read answers aloud</span>
+  </label>
+</section>
+
+<!-- ================= LOCATOR ================= -->
+<section class="view" id="view-locator">
+  <h2 data-i18n="locatorTitle">Find nearby healthcare</h2>
+  <p class="lede" data-i18n="locatorLede" style="opacity:.7">Use your location, or search by village, town or district.</p>
+
+  <div class="card">
+    <div class="row2">
+      <div>
+        <label data-i18n="searchLabel">Search area</label>
+        <input type="text" id="locatorSearch" placeholder="e.g. Tekkali, Srikakulam" data-i18n-ph="searchPh">
+      </div>
+      <div style="display:flex; align-items:flex-end; gap:8px; padding-bottom:12px;">
+        <button class="btn" onclick="useMyLocation()" data-i18n="useLocation">📍 Use my location</button>
+      </div>
+    </div>
+  </div>
+
+  <iframe class="map-frame" id="mapFrame" title="Map" loading="lazy"></iframe>
+
+  <div class="card" id="facilityList"></div>
+</section>
+
+<!-- ================= APPOINTMENTS ================= -->
+<section class="view" id="view-appointments">
+  <h2 data-i18n="apptTitle">Appointments &amp; requests</h2>
+  <div class="card">
+    <label data-i18n="apptFacility">Facility or doctor</label>
+    <input type="text" id="apptFacility" data-i18n-ph="apptFacilityPh" placeholder="e.g. PHC Tekkali / Dr. Rao">
+    <label data-i18n="apptReason">Reason for visit</label>
+    <input type="text" id="apptReason" data-i18n-ph="apptReasonPh" placeholder="e.g. Follow-up, vaccination">
+    <div class="row2">
+      <div><label data-i18n="apptDate">Preferred date</label><input type="date" id="apptDate"></div>
+      <div><label data-i18n="apptTime">Preferred time</label><input type="time" id="apptTime"></div>
+    </div>
+    <button class="btn" onclick="addAppointment()" data-i18n="apptAdd">Request appointment</button>
+  </div>
+  <div class="card"><div id="apptList"></div></div>
+</section>
+
+<!-- ================= REMINDERS ================= -->
+<section class="view" id="view-reminders">
+  <h2 data-i18n="remTitle">Medicine &amp; appointment reminders</h2>
+  <div class="card">
+    <label data-i18n="remWhat">What to remember</label>
+    <input type="text" id="remTitle" data-i18n-ph="remWhatPh" placeholder="e.g. Take BP tablet">
+    <div class="row2">
+      <div>
+        <label data-i18n="remType">Type</label>
+        <select id="remType">
+          <option value="med" data-i18n="remTypeMed">Medicine</option>
+          <option value="appt" data-i18n="remTypeAppt">Appointment</option>
+        </select>
+      </div>
+      <div><label data-i18n="remTime">Time</label><input type="time" id="remTime"></div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-weight:600;text-transform:none;">
+      <input type="checkbox" id="remDaily" style="width:auto;margin:0;"> <span data-i18n="remDaily">Repeat every day</span>
+    </label>
+    <button class="btn" style="margin-top:10px" onclick="addReminder()" data-i18n="remAdd">Add reminder</button>
+  </div>
+  <div class="card"><div id="remList"></div></div>
+</section>
+
+<!-- ================= RECORDS ================= -->
+<section class="view" id="view-records">
+  <h2 data-i18n="recTitle">Health records</h2>
+  <div class="card">
+    <div class="row2">
+      <div>
+        <label data-i18n="recType">Record type</label>
+        <select id="recType">
+          <option value="prescription" data-i18n="recTypePres">Prescription</option>
+          <option value="lab" data-i18n="recTypeLab">Lab report</option>
+          <option value="vaccination" data-i18n="recTypeVac">Vaccination</option>
+          <option value="note" data-i18n="recTypeNote">Note</option>
+        </select>
+      </div>
+      <div><label data-i18n="recDate">Date</label><input type="date" id="recDate"></div>
+    </div>
+    <label data-i18n="recDetails">Details</label>
+    <textarea id="recDetails" rows="2" data-i18n-ph="recDetailsPh" placeholder="e.g. Paracetamol 500mg, twice daily for 3 days"></textarea>
+    <label data-i18n="recImage">Attach photo (optional)</label>
+    <input type="file" id="recImage" accept="image/*">
+    <button class="btn" onclick="addRecord()" data-i18n="recAdd">Save record</button>
+  </div>
+  <div class="card"><div id="recList"></div></div>
+</section>
+
+<!-- ================= EMERGENCY ================= -->
+<section class="view" id="view-emergency">
+  <div class="sos-hero">
+    <h2 data-i18n="emgTitle">Emergency help</h2>
+    <p data-i18n="emgLede" style="opacity:.9">Press and hold if this is a medical emergency. Your saved contacts and nearby services will be shown.</p>
+    <button class="sos-big" onclick="triggerSOS()" data-i18n="sosPress">SOS</button>
+    <div class="contact-quickdial" id="quickNumbers"></div>
+  </div>
+
+  <div class="card">
+    <h3 data-i18n="emgSaved">Your emergency contacts</h3>
+    <div id="contactList"></div>
+    <div class="row2" style="margin-top:8px;">
+      <input type="text" id="contactName" data-i18n-ph="contactNamePh" placeholder="Name">
+      <input type="tel" id="contactPhone" data-i18n-ph="contactPhonePh" placeholder="Phone number">
+    </div>
+    <input type="text" id="contactRelation" data-i18n-ph="contactRelationPh" placeholder="Relation (e.g. Son, ASHA worker)">
+    <button class="btn secondary" onclick="addContact()" data-i18n="contactAdd">Add contact</button>
+  </div>
+
+  <div class="card">
+    <h3 data-i18n="emgShare">Share your location</h3>
+    <p style="opacity:.7;font-size:.85rem" data-i18n="emgShareLede">Send your current location by SMS to a contact.</p>
+    <button class="btn secondary" onclick="shareLocation()" data-i18n="emgShareBtn">📍 Share my location</button>
+  </div>
+</section>
+
+</main>
+
+<footer data-i18n="footer">Aarogya Sathi is a health information tool only. It does not diagnose conditions or prescribe treatment. For emergencies, always contact a qualified healthcare provider.</footer>
+
+<script>
+/* ============================================================
+   STORAGE HELPERS
+============================================================ */
+const store = {
+  get(key, fallback){ try{ return JSON.parse(localStorage.getItem(key)) ?? fallback; }catch(e){ return fallback; } },
+  set(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+};
+
+/* ============================================================
+   I18N
+============================================================ */
+const I18N = {
+en:{
+  brand:"Aarogya Sathi", brandTag:"Health Companion", sos:"SOS",
+  tabChat:"Ask", tabLocator:"Find Care", tabAppt:"Appointments", tabRem:"Reminders", tabRec:"Records", tabEmg:"Emergency",
+  heroTitle:"What's on your mind today?",
+  heroLede:"Ask about symptoms, medicines, or how to stay healthy. This is general guidance only — not a diagnosis.",
+  beaconLabel:"Tap the light to speak your question",
+  chatDisclaimer:"⚕️ This assistant gives general health information only. It cannot diagnose conditions or replace a doctor. In an emergency, use the SOS button.",
+  chatPlaceholder:"Type your question…", readAloud:"Read answers aloud",
+  chatGreeting:"Namaste! I can share general health information, help you find a clinic, or set reminders. What would you like to ask?",
+  locatorTitle:"Find nearby healthcare", locatorLede:"Use your location, or search by village, town or district.",
+  searchLabel:"Search area", searchPh:"e.g. Tekkali, Srikakulam", useLocation:"📍 Use my location",
+  apptTitle:"Appointments & requests", apptFacility:"Facility or doctor", apptFacilityPh:"e.g. PHC Tekkali / Dr. Rao",
+  apptReason:"Reason for visit", apptReasonPh:"e.g. Follow-up, vaccination", apptDate:"Preferred date", apptTime:"Preferred time",
+  apptAdd:"Request appointment", apptEmpty:"No appointment requests yet.",
+  remTitle:"Medicine & appointment reminders", remWhat:"What to remember", remWhatPh:"e.g. Take BP tablet",
+  remType:"Type", remTypeMed:"Medicine", remTypeAppt:"Appointment", remTime:"Time", remDaily:"Repeat every day",
+  remAdd:"Add reminder", remEmpty:"No reminders yet.",
+  recTitle:"Health records", recType:"Record type", recTypePres:"Prescription", recTypeLab:"Lab report",
+  recTypeVac:"Vaccination", recTypeNote:"Note", recDate:"Date", recDetails:"Details",
+  recDetailsPh:"e.g. Paracetamol 500mg, twice daily for 3 days", recImage:"Attach photo (optional)",
+  recAdd:"Save record", recEmpty:"No records saved yet.",
+  emgTitle:"Emergency help", emgLede:"Press and hold if this is a medical emergency. Your saved contacts and nearby services will be shown.",
+  sosPress:"SOS", emgSaved:"Your emergency contacts", contactNamePh:"Name", contactPhonePh:"Phone number",
+  contactRelationPh:"Relation (e.g. Son, ASHA worker)", contactAdd:"Add contact",
+  emgShare:"Share your location", emgShareLede:"Send your current location by SMS to a contact.", emgShareBtn:"📍 Share my location",
+  emgEmpty:"No contacts saved yet — add one above.",
+  footer:"Aarogya Sathi is a health information tool only. It does not diagnose conditions or prescribe treatment. For emergencies, always contact a qualified healthcare provider.",
+  escalateTitle:"This may need urgent care.",
+  requested:"Requested", confirmed:"Confirmed", completed:"Completed",
+  callBtn:"Call", directionsBtn:"Directions", deleteBtn:"Delete", markDone:"Mark done"
+},
+te:{
+  brand:"ఆరోగ్య సాథి", brandTag:"ఆరోగ్య సహాయకుడు", sos:"SOS",
+  tabChat:"అడగండి", tabLocator:"ఆసుపత్రి వెతకండి", tabAppt:"అపాయింట్‌మెంట్లు", tabRem:"రిమైండర్లు", tabRec:"రికార్డులు", tabEmg:"అత్యవసరం",
+  heroTitle:"ఈరోజు మీ మనసులో ఏముంది?",
+  heroLede:"లక్షణాలు, మందుల గురించి అడగండి. ఇది సాధారణ సమాచారం మాత్రమే — వ్యాధి నిర్ధారణ కాదు.",
+  beaconLabel:"మాట్లాడటానికి లైట్‌ను నొక్కండి",
+  chatDisclaimer:"⚕️ ఇది సాధారణ ఆరోగ్య సమాచారం మాత్రమే ఇస్తుంది. వైద్యుడిని భర్తీ చేయదు. అత్యవసరమైతే SOS బటన్ నొక్కండి.",
+  chatPlaceholder:"మీ ప్రశ్న టైప్ చేయండి…", readAloud:"సమాధానం చదవండి",
+  chatGreeting:"నమస్తే! నేను సాధారణ ఆరోగ్య సమాచారం, దగ్గరలోని ఆసుపత్రిని కనుగొనడం, రిమైండర్లు పెట్టడంలో సహాయం చేయగలను. ఏమి అడగాలనుకుంటున్నారు?",
+  locatorTitle:"దగ్గరలోని ఆరోగ్య కేంద్రాలు", locatorLede:"మీ లొకేషన్ ఉపయోగించండి లేదా గ్రామం/పట్టణం పేరుతో వెతకండి.",
+  searchLabel:"ప్రాంతం వెతకండి", searchPh:"ఉదా. తెక్కలి, శ్రీకాకుళం", useLocation:"📍 నా లొకేషన్ వాడండి",
+  apptTitle:"అపాయింట్‌మెంట్లు", apptFacility:"ఆసుపత్రి / డాక్టర్", apptFacilityPh:"ఉదా. PHC తెక్కలి",
+  apptReason:"కారణం", apptReasonPh:"ఉదా. ఫాలో-అప్, టీకా", apptDate:"తేదీ", apptTime:"సమయం",
+  apptAdd:"అపాయింట్‌మెంట్ అభ్యర్థించండి", apptEmpty:"ఇంకా అభ్యర్థనలు లేవు.",
+  remTitle:"మందులు & అపాయింట్‌మెంట్ రిమైండర్లు", remWhat:"గుర్తుంచుకోవలసినది", remWhatPh:"ఉదా. BP మాత్ర వేసుకోండి",
+  remType:"రకం", remTypeMed:"మందు", remTypeAppt:"అపాయింట్‌మెంట్", remTime:"సమయం", remDaily:"ప్రతిరోజూ పునరావృతం",
+  remAdd:"రిమైండర్ జోడించండి", remEmpty:"ఇంకా రిమైండర్లు లేవు.",
+  recTitle:"ఆరోగ్య రికార్డులు", recType:"రికార్డు రకం", recTypePres:"ప్రిస్క్రిప్షన్", recTypeLab:"ల్యాబ్ రిపోర్ట్",
+  recTypeVac:"టీకా", recTypeNote:"గమనిక", recDate:"తేదీ", recDetails:"వివరాలు",
+  recDetailsPh:"ఉదా. పారాసెటమాల్ 500mg, రోజుకు 2 సార్లు", recImage:"ఫోటో జోడించండి (ఐచ్ఛికం)",
+  recAdd:"రికార్డు సేవ్ చేయండి", recEmpty:"ఇంకా రికార్డులు లేవు.",
+  emgTitle:"అత్యవసర సహాయం", emgLede:"వైద్య అత్యవసర పరిస్థితి అయితే నొక్కండి. మీ కాంటాక్టులు, సమీప సేవలు కనిపిస్తాయి.",
+  sosPress:"SOS", emgSaved:"మీ అత్యవసర కాంటాక్టులు", contactNamePh:"పేరు", contactPhonePh:"ఫోన్ నంబర్",
+  contactRelationPh:"సంబంధం (ఉదా. కొడుకు, ఆశా వర్కర్)", contactAdd:"కాంటాక్ట్ జోడించండి",
+  emgShare:"మీ లొకేషన్ షేర్ చేయండి", emgShareLede:"SMS ద్వారా మీ లొకేషన్ పంపండి.", emgShareBtn:"📍 లొకేషన్ షేర్ చేయండి",
+  emgEmpty:"ఇంకా కాంటాక్టులు లేవు — పైన ఒకటి జోడించండి.",
+  footer:"ఆరోగ్య సాథి కేవలం ఆరోగ్య సమాచార సాధనం మాత్రమే. ఇది వ్యాధి నిర్ధారణ చేయదు. అత్యవసర పరిస్థితుల్లో ఎల్లప్పుడూ వైద్యుడిని సంప్రదించండి.",
+  escalateTitle:"దీనికి తక్షణ వైద్య సహాయం అవసరం కావచ్చు.",
+  requested:"అభ్యర్థించారు", confirmed:"ఖరారు", completed:"పూర్తైంది",
+  callBtn:"కాల్", directionsBtn:"దిశలు", deleteBtn:"తొలగించు", markDone:"పూర్తైంది గుర్తించు"
+},
+hi:{
+  brand:"आरोग्य साथी", brandTag:"स्वास्थ्य सहायक", sos:"SOS",
+  tabChat:"पूछें", tabLocator:"अस्पताल खोजें", tabAppt:"अपॉइंटमेंट", tabRem:"रिमाइंडर", tabRec:"रिकॉर्ड", tabEmg:"आपातकाल",
+  heroTitle:"आज आपके मन में क्या है?",
+  heroLede:"लक्षणों या दवाओं के बारे में पूछें। यह सामान्य जानकारी है — निदान नहीं।",
+  beaconLabel:"बोलने के लिए लाइट दबाएं",
+  chatDisclaimer:"⚕️ यह सहायक केवल सामान्य स्वास्थ्य जानकारी देता है, डॉक्टर की जगह नहीं ले सकता। आपातकाल में SOS बटन दबाएं।",
+  chatPlaceholder:"अपना सवाल लिखें…", readAloud:"उत्तर पढ़कर सुनाएं",
+  chatGreeting:"नमस्ते! मैं सामान्य स्वास्थ्य जानकारी, नज़दीकी अस्पताल खोजने और रिमाइंडर लगाने में मदद कर सकता हूँ। आप क्या पूछना चाहेंगे?",
+  locatorTitle:"नज़दीकी स्वास्थ्य केंद्र", locatorLede:"अपनी लोकेशन उपयोग करें या गांव/शहर से खोजें।",
+  searchLabel:"क्षेत्र खोजें", searchPh:"जैसे तेक्कली, श्रीकाकुलम", useLocation:"📍 मेरी लोकेशन उपयोग करें",
+  apptTitle:"अपॉइंटमेंट अनुरोध", apptFacility:"अस्पताल / डॉक्टर", apptFacilityPh:"जैसे PHC तेक्कली",
+  apptReason:"कारण", apptReasonPh:"जैसे फॉलो-अप, टीका", apptDate:"तारीख", apptTime:"समय",
+  apptAdd:"अपॉइंटमेंट का अनुरोध करें", apptEmpty:"अभी कोई अनुरोध नहीं।",
+  remTitle:"दवा व अपॉइंटमेंट रिमाइंडर", remWhat:"क्या याद रखना है", remWhatPh:"जैसे BP की गोली लें",
+  remType:"प्रकार", remTypeMed:"दवा", remTypeAppt:"अपॉइंटमेंट", remTime:"समय", remDaily:"रोज़ दोहराएं",
+  remAdd:"रिमाइंडर जोड़ें", remEmpty:"अभी कोई रिमाइंडर नहीं।",
+  recTitle:"स्वास्थ्य रिकॉर्ड", recType:"रिकॉर्ड प्रकार", recTypePres:"पर्ची", recTypeLab:"लैब रिपोर्ट",
+  recTypeVac:"टीकाकरण", recTypeNote:"नोट", recDate:"तारीख", recDetails:"विवरण",
+  recDetailsPh:"जैसे पैरासिटामोल 500mg, दिन में 2 बार", recImage:"फोटो जोड़ें (वैकल्पिक)",
+  recAdd:"रिकॉर्ड सहेजें", recEmpty:"अभी कोई रिकॉर्ड नहीं।",
+  emgTitle:"आपातकालीन मदद", emgLede:"चिकित्सा आपातकाल होने पर दबाएं। आपके संपर्क व नज़दीकी सेवाएं दिखेंगी।",
+  sosPress:"SOS", emgSaved:"आपके आपातकालीन संपर्क", contactNamePh:"नाम", contactPhonePh:"फ़ोन नंबर",
+  contactRelationPh:"रिश्ता (जैसे बेटा, आशा कार्यकर्ता)", contactAdd:"संपर्क जोड़ें",
+  emgShare:"अपनी लोकेशन भेजें", emgShareLede:"SMS द्वारा अपनी लोकेशन भेजें।", emgShareBtn:"📍 लोकेशन भेजें",
+  emgEmpty:"अभी कोई संपर्क नहीं — ऊपर एक जोड़ें।",
+  footer:"आरोग्य साथी केवल स्वास्थ्य जानकारी उपकरण है। यह निदान नहीं करता। आपातकाल में हमेशा डॉक्टर से संपर्क करें।",
+  escalateTitle:"इसके लिए तुरंत चिकित्सा सहायता ज़रूरी हो सकती है।",
+  requested:"अनुरोधित", confirmed:"पुष्ट", completed:"पूर्ण",
+  callBtn:"कॉल करें", directionsBtn:"दिशा-निर्देश", deleteBtn:"हटाएं", markDone:"पूर्ण चिह्नित करें"
+}
+};
+let lang = store.get('lang','en');
+document.getElementById('langSelect').value = lang;
+function t(key){ return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
+function applyI18n(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.placeholder = t(el.getAttribute('data-i18n-ph')); });
+  document.documentElement.lang = lang;
+  renderAppointments(); renderReminders(); renderRecords(); renderContacts(); renderQuickNumbers();
+}
+document.getElementById('langSelect').addEventListener('change', e=>{
+  lang = e.target.value; store.set('lang', lang); applyI18n();
+});
+
+/* ============================================================
+   TABS
+============================================================ */
+function switchTab(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  if(name==='locator' && !window.__mapInit){ initMap(); }
+}
+
+/* ============================================================
+   ACCESSIBILITY
+============================================================ */
+document.getElementById('a11yToggle').addEventListener('click', ()=>{
+  document.body.classList.toggle('large-text');
+  store.set('largeText', document.body.classList.contains('large-text'));
+});
+if(store.get('largeText', false)) document.body.classList.add('large-text');
+
+/* ============================================================
+   CHAT / KNOWLEDGE BASE + ESCALATION
+============================================================ */
+const KB = [
+  { keys:['fever','जुकाम बुखार','बुखार','జ్వరం'], en:"For mild fever: rest, drink plenty of fluids, and use a doctor-approved fever medicine like paracetamol as per the label. Use a light cloth, not ice. See a health worker if fever is above 103°F (39.4°C), lasts more than 2 days, or affects an infant.",
+    te:"తేలికపాటి జ్వరానికి: విశ్రాంతి తీసుకోండి, ఎక్కువ నీరు తాగండి, లేబుల్ ప్రకారం పారాసెటమాల్ వాడవచ్చు. మంచు కాకుండా తడి గుడ్డ వాడండి. జ్వరం 103°F కంటే ఎక్కువైతే, 2 రోజుల కంటే ఎక్కువ ఉంటే లేదా శిశువుకైతే వైద్యుడిని కలవండి.",
+    hi:"हल्के बुखार में आराम करें, खूब पानी पिएं, लेबल अनुसार पैरासिटामोल ले सकते हैं। बर्फ की जगह हल्के गीले कपड़े का उपयोग करें। बुखार 103°F से ज़्यादा हो, 2 दिन से ज़्यादा रहे, या शिशु को हो तो डॉक्टर से मिलें." },
+  { keys:['cough','cold','खांसी','जुकाम','దగ్గు','జలుబు'], en:"For cough or cold: rest, warm fluids like ginger tea, and steam inhalation can help. See a doctor if breathing becomes difficult, cough lasts over 2 weeks, or there is chest pain.",
+    te:"దగ్గు/జలుబుకు: విశ్రాంతి, అల్లం టీ వంటి వెచ్చని ద్రవాలు, ఆవిరి పీల్చడం సహాయపడతాయి. శ్వాస తీసుకోవడం కష్టమైతే, 2 వారాల కంటే ఎక్కువ దగ్గు ఉంటే లేదా ఛాతీ నొప్పి ఉంటే డాక్టర్‌ని కలవండి.",
+    hi:"खांसी/जुकाम में आराम करें, अदरक की चाय जैसे गर्म तरल पदार्थ और भाप लेना मददगार है। सांस लेने में दिक्कत हो, खांसी 2 हफ्ते से ज़्यादा रहे या सीने में दर्द हो तो डॉक्टर से मिलें." },
+  { keys:['diarrhea','loose motion','दस्त','విరేచనాలు'], en:"For loose motions: drink ORS (oral rehydration solution) or clean water with a pinch of salt and sugar, keep eating light food, and rest. Seek care urgently if there is blood in stool, high fever, or signs of dehydration like little urine or dizziness.",
+    te:"విరేచనాలకు: ORS లేదా ఉప్పు-చక్కెర కలిపిన శుభ్రమైన నీరు తాగండి, తేలికపాటి ఆహారం తినండి. మలంలో రక్తం, అధిక జ్వరం, లేదా మూత్రం తక్కువగా రావడం వంటి డీహైడ్రేషన్ లక్షణాలు ఉంటే వెంటనే వైద్య సహాయం తీసుకోండి.",
+    hi:"दस्त में ORS या नमक-चीनी वाला साफ पानी पिएं, हल्का भोजन करें और आराम करें। मल में खून, तेज़ बुखार, या कम पेशाब/चक्कर जैसे डिहाइड्रेशन के लक्षण हों तो तुरंत डॉक्टर से मिलें." },
+  { keys:['headache','सिरदर्द','తలనొప్పి'], en:"For a mild headache: rest in a quiet, dark room, drink water, and avoid screens. See a doctor if it is the worst headache of your life, comes with vision changes, or follows a head injury.",
+    te:"తేలికపాటి తలనొప్పికి: నిశ్శబ్దమైన గదిలో విశ్రాంతి తీసుకోండి, నీరు తాగండి. ఇది జీవితంలో అత్యంత తీవ్రమైన తలనొప్పి అయితే, దృష్టిలో మార్పులు ఉంటే లేదా తలకు గాయం తర్వాత వస్తే డాక్టర్‌ని కలవండి.",
+    hi:"हल्के सिरदर्द में शांत, अंधेरे कमरे में आराम करें, पानी पिएं, स्क्रीन से बचें। यह जीवन का सबसे तेज़ सिरदर्द हो, नज़र में बदलाव हो, या सिर की चोट के बाद हो तो डॉक्टर से मिलें." },
+  { keys:['cut','wound','injury','चोट','घाव','గాయం'], en:"For a minor cut: wash with clean water and soap, apply gentle pressure with a clean cloth to stop bleeding, then cover with a clean bandage. Seek urgent care for deep wounds, heavy bleeding, or if it doesn't stop after 10 minutes of pressure.",
+    te:"చిన్న గాయానికి: శుభ్రమైన నీరు, సబ్బుతో కడగండి, శుభ్రమైన గుడ్డతో మెల్లగా నొక్కి రక్తస్రావం ఆపండి, తర్వాత బ్యాండేజ్ వేయండి. లోతైన గాయం, తీవ్ర రక్తస్రావం, లేదా 10 నిమిషాల నొక్కిన తర్వాత ఆగకపోతే వెంటనే వైద్య సహాయం తీసుకోండి.",
+    hi:"छोटी चोट में साफ पानी और साबुन से धोएं, साफ कपड़े से हल्का दबाव देकर खून रोकें, फिर पट्टी बांधें। गहरा घाव, ज़्यादा खून बहना, या 10 मिनट दबाने पर भी न रुके तो तुरंत मदद लें." },
+  { keys:['hygiene','clean water','safe water','स्वच्छता','పరిశుభ్రత'], en:"To prevent illness: wash hands with soap before eating and after using the toilet, drink boiled or filtered water, and keep food covered. These simple habits prevent many common infections.",
+    te:"అనారోగ్యాన్ని నివారించడానికి: తినే ముందు, మరుగుదొడ్డి వాడిన తర్వాత సబ్బుతో చేతులు కడుక్కోండి, మరిగించిన లేదా ఫిల్టర్ చేసిన నీరు తాగండి, ఆహారాన్ని కప్పి ఉంచండి.",
+    hi:"बीमारी से बचने के लिए: खाने से पहले और शौच के बाद साबुन से हाथ धोएं, उबला या फिल्टर पानी पिएं, खाना ढककर रखें।" },
+  { keys:['pregnan','गर्भ','గర్భ'], en:"During pregnancy, regular check-ups (antenatal care), iron-folic acid tablets, and a balanced diet are important. Contact a health worker immediately for bleeding, severe abdominal pain, severe headache, blurred vision, or reduced baby movement.",
+    te:"గర్భధారణ సమయంలో క్రమం తప్పకుండా చెకప్‌లు, ఐరన్-ఫోలిక్ యాసిడ్ మాత్రలు, సమతుల ఆహారం ముఖ్యం. రక్తస్రావం, తీవ్రమైన కడుపు నొప్పి, తీవ్రమైన తలనొప్పి, దృష్టి మసకబారడం లేదా శిశు కదలిక తగ్గడం జరిగితే వెంటనే వైద్య సహాయకుడిని సంప్రదించండి.",
+    hi:"गर्भावस्था में नियमित जांच, आयरन-फोलिक एसिड की गोलियां और संतुलित आहार ज़रूरी हैं। रक्तस्राव, तेज़ पेट दर्द, तेज़ सिरदर्द, धुंधली नज़र या बच्चे की हलचल कम होने पर तुरंत स्वास्थ्यकर्मी से संपर्क करें." },
+  { keys:['medicine','dose','दवा','మందు'], en:"Always take medicines exactly as prescribed by a qualified doctor, complete the full course even if you feel better, and never share prescription medicines with others. Ask your pharmacist if you're unsure about a dose.",
+    te:"ఎల్లప్పుడూ అర్హత గల డాక్టర్ సూచించిన విధంగానే మందులు వాడండి, నయమైనట్లు అనిపించినా పూర్తి కోర్సు పూర్తి చేయండి, ఇతరులతో ప్రిస్క్రిప్షన్ మందులు పంచుకోవద్దు.",
+    hi:"दवाएं हमेशा योग्य डॉक्टर के बताए अनुसार ही लें, ठीक महसूस होने पर भी पूरा कोर्स पूरा करें, प्रिस्क्रिप्शन दवाएं किसी और के साथ साझा न करें।" },
+  { keys:['bleeding','nosebleed','nose bleed','खून बह','नकसीर','రక్తస్రావం','ముక్కు నుండి రక్తం'], en:"For a minor nosebleed or small bleed: sit upright, lean slightly forward, and pinch the soft part of the nose for 10 minutes, or press a clean cloth on a small wound. Seek urgent help for bleeding that won't stop after 10-15 minutes, is heavy, or follows a major injury.",
+    te:"చిన్న ముక్కు రక్తస్రావానికి: నిటారుగా కూర్చుని, కొద్దిగా ముందుకు వంగి, ముక్కు మృదువైన భాగాన్ని 10 నిమిషాలు నొక్కి పట్టుకోండి. 10-15 నిమిషాల తర్వాత రక్తస్రావం ఆగకపోతే లేదా ఎక్కువగా ఉంటే వెంటనే సహాయం తీసుకోండి.",
+    hi:"मामूली नकसीर के लिए सीधे बैठें, थोड़ा आगे झुकें और नाक के मुलायम हिस्से को 10 मिनट दबाएं। 10-15 मिनट बाद भी खून न रुके या ज़्यादा हो तो तुरंत मदद लें." },
+  { keys:['burn','जला','जलना','కాలిన'], en:"For a minor burn: cool the area under clean running water for 10-20 minutes, do not apply ice, toothpaste, or oil, and cover loosely with a clean cloth. Seek urgent care for large burns, burns on the face/hands, or blistered skin.",
+    te:"చిన్న కాలిన గాయానికి: శుభ్రమైన నీటి కింద 10-20 నిమిషాలు చల్లార్చండి, మంచు, టూత్‌పేస్ట్, నూనె వాడవద్దు, శుభ్రమైన గుడ్డతో వదులుగా కప్పండి. పెద్ద కాలిన గాయాలు, ముఖం/చేతులపై కాలడం, లేదా బొబ్బలు ఉంటే వెంటనే వైద్య సహాయం తీసుకోండి.",
+    hi:"मामूली जलने पर साफ बहते पानी से 10-20 मिनट ठंडा करें, बर्फ, टूथपेस्ट या तेल न लगाएं, साफ कपड़े से ढीला ढकें। बड़ी जलन, चेहरे/हाथों पर जलन या छाले हों तो तुरंत मदद लें." },
+  { keys:['insect bite','bee sting','wasp','sting','कीड़े का काटना','डंक','కీటకం కుట్టడం'], en:"For an insect or bee sting: remove the sting if visible, wash with soap and water, and apply a cold compress to reduce swelling. Seek urgent care for difficulty breathing, swelling of the face/throat, or a widespread rash — this can be a severe allergic reaction.",
+    te:"కీటకం లేదా తేనెటీగ కుట్టినప్పుడు: కనిపిస్తే కుట్టును తీసివేయండి, సబ్బు నీటితో కడగండి, వాపు తగ్గించడానికి చల్లని కంప్రెస్ వేయండి. శ్వాస తీసుకోవడం కష్టమైతే, ముఖం/గొంతు వాపు, లేదా విస్తృత దద్దుర్లు ఉంటే వెంటనే వైద్య సహాయం తీసుకోండి — ఇది తీవ్రమైన అలర్జీ కావచ్చు.",
+    hi:"कीड़े/मधुमक्खी के डंक पर डंक दिखे तो हटाएं, साबुन-पानी से धोएं, सूजन कम करने के लिए ठंडी सिकाई करें। सांस लेने में दिक्कत, चेहरे/गले में सूजन या शरीर पर दाने फैलें तो तुरंत मदद लें — यह गंभीर एलर्जी हो सकती है." },
+  { keys:['dog bite','animal bite','कुत्ते ने काटा','जानवर का काटना','కుక్క కరిచింది'], en:"For a dog or animal bite: wash the wound thoroughly with soap and running water for at least 15 minutes, cover with a clean cloth, and go to a health centre promptly — rabies vaccination is usually needed even for minor bites.",
+    te:"కుక్క లేదా జంతువు కరిచినప్పుడు: గాయాన్ని కనీసం 15 నిమిషాలు సబ్బు, ప్రవహించే నీటితో బాగా కడగండి, శుభ్రమైన గుడ్డతో కప్పండి, వెంటనే ఆరోగ్య కేంద్రానికి వెళ్లండి — చిన్న కాటుకైనా సాధారణంగా రేబిస్ టీకా అవసరం.",
+    hi:"कुत्ते/जानवर के काटने पर घाव को कम से कम 15 मिनट साबुन और बहते पानी से अच्छी तरह धोएं, साफ कपड़े से ढकें, और तुरंत स्वास्थ्य केंद्र जाएं — मामूली काटने पर भी आमतौर पर रेबीज़ का टीका ज़रूरी होता है." },
+  { keys:['snake bite','सांप ने काटा','పాము కాటు'], en:"For a suspected snake bite: keep the person still and calm, keep the bitten limb lower than the heart, remove tight clothing/jewellery, and get to a hospital immediately. Do not cut the wound, apply ice, or try to suck out venom.",
+    te:"పాము కాటు అనుమానం ఉంటే: వ్యక్తిని నిశ్చలంగా, ప్రశాంతంగా ఉంచండి, కరిచిన అవయవాన్ని గుండె కంటే కిందికి ఉంచండి, గట్టి బట్టలు/నగలు తీసివేయండి, వెంటనే ఆసుపత్రికి తీసుకెళ్లండి. గాయాన్ని కోయవద్దు, మంచు వేయవద్దు.",
+    hi:"सांप के काटने का शक हो तो व्यक्ति को शांत और स्थिर रखें, काटे गए हिस्से को दिल से नीचे रखें, तंग कपड़े/गहने हटाएं और तुरंत अस्पताल ले जाएं। घाव को काटें नहीं, बर्फ न लगाएं." },
+  { keys:['vomit','nausea','उल्टी','मतली','వాంతులు','వికారం'], en:"For vomiting: sip small amounts of clean water or ORS frequently, avoid solid food for a few hours, then eat light food like rice or bananas. Seek care if vomiting is repeated, contains blood, or comes with severe abdominal pain or high fever.",
+    te:"వాంతులకు: కొద్దికొద్దిగా శుభ్రమైన నీరు లేదా ORS తరచుగా తాగండి, కొన్ని గంటలు ఘనాహారం మానేయండి, తర్వాత అన్నం లేదా అరటిపండు వంటి తేలికపాటి ఆహారం తీసుకోండి. వాంతులు పదేపదే వస్తే, రక్తం ఉంటే, లేదా తీవ్రమైన కడుపు నొప్పి/జ్వరం ఉంటే వైద్య సహాయం తీసుకోండి.",
+    hi:"उल्टी में थोड़ा-थोड़ा साफ पानी या ORS बार-बार लें, कुछ घंटे ठोस भोजन से बचें, फिर चावल/केला जैसा हल्का भोजन लें। बार-बार उल्टी हो, उसमें खून हो, या तेज़ पेट दर्द/बुखार हो तो डॉक्टर से मिलें." },
+  { keys:['stomach ache','stomach pain','abdominal pain','पेट दर्द','పొట్ట నొప్పి','కడుపు నొప్పి'], en:"For mild stomach pain: rest, sip warm water, and eat light, easily digestible food. Seek urgent care for severe or worsening pain, pain on the lower right side, pain with fever/vomiting, or pain in a pregnant woman.",
+    te:"తేలికపాటి కడుపు నొప్పికి: విశ్రాంతి తీసుకోండి, గోరువెచ్చని నీరు తాగండి, తేలికగా జీర్ణమయ్యే ఆహారం తినండి. తీవ్రమైన నొప్పి, కుడి దిగువ భాగంలో నొప్పి, జ్వరం/వాంతులతో కూడిన నొప్పి, లేదా గర్భిణీ స్త్రీలో నొప్పి ఉంటే వెంటనే వైద్య సహాయం తీసుకోండి.",
+    hi:"हल्के पेट दर्द में आराम करें, गुनगुना पानी पिएं, हल्का व सुपाच्य भोजन लें। तेज़ या बढ़ता दर्द, दाईं निचली तरफ दर्द, बुखार/उल्टी के साथ दर्द, या गर्भवती महिला में दर्द हो तो तुरंत मदद लें." },
+  { keys:['rash','itching','allergy','skin','दाने','खुजली','एलर्जी','దద్దుర్లు','దురద','అలర్జీ'], en:"For mild skin rash or itching: keep the area clean and dry, avoid scratching, and use a mild moisturiser. Seek urgent care if a rash spreads quickly, comes with swelling of the face or lips, breathing trouble, or fever.",
+    te:"తేలికపాటి దద్దుర్లు/దురదకు: ఆ ప్రాంతాన్ని శుభ్రంగా, పొడిగా ఉంచండి, గోకవద్దు, తేలికపాటి మాయిశ్చరైజర్ వాడండి. దద్దుర్లు వేగంగా వ్యాపిస్తే, ముఖం/పెదవుల వాపు, శ్వాస సమస్య, లేదా జ్వరం ఉంటే వెంటనే వైద్య సహాయం తీసుకోండి.",
+    hi:"हल्के दाने/खुजली में जगह साफ-सूखी रखें, खुजलाएं नहीं, हल्का मॉइस्चराइज़र लगाएं। दाने तेज़ी से फैलें, चेहरे/होंठों में सूजन, सांस में दिक्कत या बुखार हो तो तुरंत मदद लें." },
+  { keys:['eye pain','red eye','eye infection','आँख में दर्द','आंख लाल','కంటి నొప్పి','కళ్ళు ఎర్రబడటం'], en:"For minor eye irritation or redness: rinse gently with clean water, avoid rubbing, and don't share towels. Seek urgent care for vision loss, severe pain, an object stuck in the eye, or injury.",
+    te:"తేలికపాటి కంటి చికాకు/ఎర్రబడటానికి: శుభ్రమైన నీటితో మెల్లగా కడగండి, రుద్దవద్దు, టవల్స్ పంచుకోవద్దు. దృష్టి కోల్పోవడం, తీవ్రమైన నొప్పి, కంట్లో వస్తువు ఇరుక్కోవడం, లేదా గాయం ఉంటే వెంటనే వైద్య సహాయం తీసుకోండి.",
+    hi:"हल्की आंख में जलन/लालिमा में साफ पानी से धीरे धोएं, मलें नहीं, तौलिया साझा न करें। नज़र कमज़ोर हो, तेज़ दर्द, आंख में कुछ फंसा हो या चोट लगी हो तो तुरंत मदद लें." },
+  { keys:['ear pain','earache','कान दर्द','కమ్ము నొప్పి','చెవి నొప్పి'], en:"For mild earache: a warm compress on the outer ear may help; do not insert cotton buds or objects into the ear. See a doctor if there is fluid/pus discharge, hearing loss, high fever, or severe pain.",
+    te:"తేలికపాటి చెవి నొప్పికి: బయటి చెవిపై గోరువెచ్చని కంప్రెస్ సహాయపడవచ్చు; చెవిలో కాటన్ బడ్స్ లేదా వస్తువులు పెట్టవద్దు. చీము/ద్రవం రావడం, వినికిడి తగ్గడం, అధిక జ్వరం, లేదా తీవ్ర నొప్పి ఉంటే డాక్టర్‌ని కలవండి.",
+    hi:"हल्के कान दर्द में बाहरी कान पर गुनगुनी सिकाई मददगार हो सकती है; कान में रुई या वस्तु न डालें। मवाद/द्रव निकले, सुनना कम हो, तेज़ बुखार या तेज़ दर्द हो तो डॉक्टर से मिलें." },
+  { keys:['toothache','tooth pain','दांत दर्द','పంటి నొప్పి'], en:"For mild toothache: rinse with warm salt water, avoid very hot/cold or sugary food, and floss gently to remove trapped food. See a dentist for swelling of the face/gum, fever, or pain that doesn't improve in a day or two.",
+    te:"తేలికపాటి పంటి నొప్పికి: గోరువెచ్చని ఉప్పు నీటితో పుక్కిలించండి, చాలా వేడి/చల్లని లేదా చక్కెర ఆహారం మానుకోండి. ముఖం/చిగుళ్ల వాపు, జ్వరం, లేదా ఒకటి రెండు రోజుల్లో నొప్పి తగ్గకపోతే దంతవైద్యుడిని కలవండి.",
+    hi:"हल्के दांत दर्द में गुनगुने नमक पानी से कुल्ला करें, बहुत गर्म/ठंडा या मीठा भोजन न लें। चेहरे/मसूड़ों में सूजन, बुखार, या एक-दो दिन में दर्द कम न हो तो डेंटिस्ट से मिलें." },
+  { keys:['body pain','joint pain','back pain','muscle pain','शरीर दर्द','जोड़ों का दर्द','कमर दर्द','ఒళ్ళు నొప్పులు','కీళ్ల నొప్పి','నడుము నొప్పి'], en:"For mild body, joint, or back pain: rest the area, apply a warm or cold compress, and gentle stretching may help. See a doctor if pain is severe, follows an injury, causes swelling/redness, or lasts more than a week.",
+    te:"తేలికపాటి ఒళ్ళు, కీళ్ల, లేదా నడుము నొప్పికి: ఆ భాగానికి విశ్రాంతినివ్వండి, వేడి/చల్లని కంప్రెస్ వేయండి, తేలికపాటి స్ట్రెచింగ్ సహాయపడవచ్చు. తీవ్రమైన నొప్పి, గాయం తర్వాత నొప్పి, వాపు/ఎరుపు, లేదా వారం కంటే ఎక్కువ ఉంటే డాక్టర్‌ని కలవండి.",
+    hi:"हल्के शरीर/जोड़ों/कमर दर्द में उस हिस्से को आराम दें, गर्म या ठंडी सिकाई करें, हल्की स्ट्रेचिंग मददगार हो सकती है। तेज़ दर्द, चोट के बाद दर्द, सूजन/लालिमा, या एक हफ्ते से ज़्यादा रहे तो डॉक्टर से मिलें." },
+  { keys:['weakness','fatigue','tired','anemia','कमजोरी','थकान','खून की कमी','బలహీనత','అలసట','రక్తహీనత'], en:"Ongoing weakness or tiredness can come from poor diet, low iron (anemia), or lack of sleep. Eat iron-rich foods like leafy greens, jaggery, and pulses, and stay hydrated. See a health worker for a check-up if weakness persists or comes with paleness or breathlessness.",
+    te:"నిరంతర బలహీనత/అలసట పోషకాహార లోపం, తక్కువ ఐరన్ (రక్తహీనత), లేదా నిద్ర లేమి వల్ల రావచ్చు. ఆకుకూరలు, బెల్లం, పప్పులు వంటి ఐరన్ ఎక్కువగా ఉండే ఆహారం తినండి. బలహీనత కొనసాగితే లేదా పాలిపోవడం/ఊపిరి అందకపోవడం ఉంటే వైద్య పరీక్ష చేయించుకోండి.",
+    hi:"लगातार कमज़ोरी/थकान खराब आहार, आयरन की कमी (एनीमिया) या नींद की कमी से हो सकती है। हरी पत्तेदार सब्ज़ियां, गुड़, दालें जैसे आयरन युक्त भोजन लें। कमज़ोरी बनी रहे या पीलापन/सांस फूलना हो तो जांच कराएं." },
+  { keys:['malaria','dengue','typhoid','mosquito','मलेरिया','डेंगू','टाइफाइड','మలేరియా','డెంగ్యూ','టైఫాయిడ్'], en:"High fever with chills, body ache, or rash can sometimes be malaria, dengue, or typhoid — common in mosquito-prone or unclean-water areas. Get a blood test at a health centre for fevers lasting more than 2 days, and use mosquito nets/repellents to prevent these illnesses.",
+    te:"చలితో కూడిన అధిక జ్వరం, ఒళ్ళు నొప్పులు, లేదా దద్దుర్లు కొన్నిసార్లు మలేరియా, డెంగ్యూ, లేదా టైఫాయిడ్ కావచ్చు. 2 రోజుల కంటే ఎక్కువ జ్వరం ఉంటే ఆరోగ్య కేంద్రంలో రక్త పరీక్ష చేయించుకోండి, దోమ తెరలు/రిపెల్లెంట్లు వాడండి.",
+    hi:"ठंड लगकर तेज़ बुखार, बदन दर्द या दाने कभी-कभी मलेरिया, डेंगू या टाइफाइड हो सकते हैं। 2 दिन से ज़्यादा बुखार रहे तो स्वास्थ्य केंद्र में खून जांच कराएं, मच्छरदानी/रिपेलेंट का उपयोग करें." },
+  { keys:['blood pressure','bp','hypertension','ब्लड प्रेशर','బీపీ','రక్తపోటు'], en:"To manage blood pressure: eat less salt, stay active, maintain a healthy weight, avoid smoking/alcohol, and take prescribed medicines regularly — don't stop them without asking your doctor. Seek urgent care for severe headache, chest pain, or blurred vision.",
+    te:"రక్తపోటును నిర్వహించడానికి: ఉప్పు తగ్గించండి, చురుకుగా ఉండండి, ఆరోగ్యకరమైన బరువు ఉంచుకోండి, ధూమపానం/మద్యం మానుకోండి, సూచించిన మందులు క్రమం తప్పకుండా వాడండి. తీవ్రమైన తలనొప్పి, ఛాతీ నొప్పి, లేదా దృష్టి మసకబారితే వెంటనే వైద్య సహాయం తీసుకోండి.",
+    hi:"बीपी नियंत्रित रखने के लिए नमक कम खाएं, सक्रिय रहें, सही वज़न बनाए रखें, धूम्रपान/शराब से बचें, बताई गई दवाएं नियमित लें — डॉक्टर से पूछे बिना बंद न करें। तेज़ सिरदर्द, सीने में दर्द या धुंधली नज़र हो तो तुरंत मदद लें." },
+  { keys:['diabetes','sugar','मधुमेह','शुगर','మధుమేహం','షుగర్'], en:"To manage diabetes: eat balanced meals with less sugar and refined carbs, stay physically active, and take medicines/insulin as prescribed. See a health worker urgently for excessive thirst, frequent urination, blurred vision, wounds that won't heal, or confusion.",
+    te:"మధుమేహాన్ని నిర్వహించడానికి: తక్కువ చక్కెరతో సమతుల ఆహారం తినండి, శారీరకంగా చురుకుగా ఉండండి, సూచించిన మందులు/ఇన్సులిన్ వాడండి. అధిక దాహం, తరచుగా మూత్రవిసర్జన, దృష్టి మసకబారడం, నయం కాని గాయాలు, లేదా గందరగోళం ఉంటే వెంటనే వైద్య సహాయం తీసుకోండి.",
+    hi:"डायबिटीज़ नियंत्रित रखने के लिए कम चीनी वाला संतुलित भोजन लें, सक्रिय रहें, बताई गई दवाएं/इंसुलिन लें। बहुत प्यास लगना, बार-बार पेशाब, धुंधली नज़र, न भरने वाले घाव, या भ्रम हो तो तुरंत स्वास्थ्यकर्मी से मिलें." },
+  { keys:['child fever','baby fever','infant','बच्चे को बुखार','शिशु','పిల్లల జ్వరం','శిశువు'], en:"For fever in a young child: keep them lightly dressed, offer plenty of fluids, and use a child-safe fever medicine as advised by a health worker. Seek urgent care for a fever in a baby under 3 months, a fever above 104°F, fits, unusual drowsiness, or trouble breathing.",
+    te:"చిన్న పిల్లలో జ్వరానికి: తేలికపాటి బట్టలు వేయండి, ఎక్కువ ద్రవాలు ఇవ్వండి, వైద్య సహాయకుడి సలహాతో పిల్లలకు సురక్షితమైన జ్వర మందు వాడండి. 3 నెలల కంటే తక్కువ వయసున్న శిశువుకు జ్వరం, 104°F కంటే ఎక్కువ జ్వరం, ఫిట్స్, అసాధారణ నిద్రమత్తు, లేదా శ్వాస సమస్య ఉంటే వెంటనే వైద్య సహాయం తీసుకోండి.",
+    hi:"छोटे बच्चे को बुखार होने पर हल्के कपड़े पहनाएं, खूब तरल दें, स्वास्थ्यकर्मी की सलाह से बच्चों के लिए सुरक्षित बुखार की दवा दें। 3 महीने से छोटे शिशु को बुखार, 104°F से ज़्यादा बुखार, दौरे, असामान्य नींद, या सांस में दिक्कत हो तो तुरंत मदद लें." },
+  { keys:['nutrition','diet','balanced diet','पोषण','आहार','పోషకాహారం','ఆహారం'], en:"A balanced daily diet includes grains, pulses/lentils, vegetables, fruits, and a source of protein like milk, eggs, or beans. Try to include seasonal vegetables and reduce very oily or sugary food where possible.",
+    te:"సమతుల రోజువారీ ఆహారంలో ధాన్యాలు, పప్పులు, కూరగాయలు, పండ్లు, పాలు/గుడ్లు/పప్పులు వంటి ప్రొటీన్ ఉండాలి. కాలానుగుణ కూరగాయలు తీసుకోండి, నూనె/చక్కెర ఎక్కువగా ఉండే ఆహారం తగ్గించండి.",
+    hi:"संतुलित आहार में अनाज, दालें, सब्ज़ियां, फल और दूध/अंडे/दालों जैसा प्रोटीन शामिल होना चाहिए। मौसमी सब्ज़ियां लें और तला/मीठा भोजन कम करें." },
+  { keys:['stress','anxious','anxiety','worried','sad','tension','stress','तनाव','चिंता','उदास','ఒత్తిడి','ఆందోళన','దిగులు'], en:"Feeling stressed or low sometimes is common. Try talking to someone you trust, getting enough sleep, light exercise like walking, and taking breaks from worries. If low mood, worry, or sleep problems continue for more than 2 weeks and affect daily life, please talk to a health worker or counsellor — support is available.",
+    te:"అప్పుడప్పుడు ఒత్తిడి/దిగులు అనిపించడం సాధారణమే. మీరు నమ్మిన వారితో మాట్లాడండి, తగినంత నిద్ర పొందండి, నడక వంటి తేలికపాటి వ్యాయామం చేయండి. దిగులు, ఆందోళన, లేదా నిద్ర సమస్యలు 2 వారాల కంటే ఎక్కువ కొనసాగి రోజువారీ జీవితాన్ని ప్రభావితం చేస్తే దయచేసి వైద్య సహాయకుడు లేదా కౌన్సెలర్‌తో మాట్లాడండి.",
+    hi:"कभी-कभी तनाव या उदासी महसूस होना सामान्य है। किसी भरोसेमंद व्यक्ति से बात करें, पूरी नींद लें, टहलने जैसी हल्की एक्सरसाइज़ करें। उदासी, चिंता या नींद की समस्या 2 हफ्ते से ज़्यादा रहे और रोज़मर्रा को प्रभावित करे तो कृपया स्वास्थ्यकर्मी या काउंसलर से बात करें — मदद उपलब्ध है." },
+  { keys:['heat stroke','sun stroke','heat exhaustion','लू लगना','గ్రీష్మ దెబ్బ','ఎండదెబ్బ'], en:"For heat exhaustion from sun/heat: move to a cool shaded place, drink water or ORS, and loosen clothing. Seek urgent care immediately for very high body temperature, confusion, no sweating, or fainting — this can be a medical emergency.",
+    te:"ఎండ/వేడి వల్ల వచ్చే అలసటకు: చల్లని నీడ ప్రాంతానికి వెళ్లండి, నీరు లేదా ORS తాగండి, బట్టలు వదులు చేయండి. చాలా ఎక్కువ శరీర ఉష్ణోగ్రత, గందరగోళం, చెమట రాకపోవడం, లేదా మూర్ఛపోవడం ఉంటే వెంటనే వైద్య సహాయం తీసుకోండి.",
+    hi:"धूप/गर्मी से थकावट में ठंडी छायादार जगह जाएं, पानी या ORS पिएं, कपड़े ढीले करें। शरीर का तापमान बहुत ज़्यादा हो, भ्रम हो, पसीना न आए, या बेहोशी हो तो तुरंत मदद लें — यह मेडिकल इमरजेंसी हो सकती है." },
+  { keys:['vaccination','immunization','vaccine','टीका','टीकाकरण','టీకా','రోగనిరోధక'], en:"Children need a series of vaccines (like BCG, polio, DPT, measles) as per the government schedule, usually available free at your local health centre. Ask your ASHA worker or PHC for the exact schedule and due dates for your child.",
+    te:"పిల్లలకు ప్రభుత్వ షెడ్యూల్ ప్రకారం BCG, పోలియో, DPT, మీజిల్స్ వంటి టీకాల శ్రేణి అవసరం, ఇవి సాధారణంగా స్థానిక ఆరోగ్య కేంద్రంలో ఉచితంగా లభిస్తాయి. ఖచ్చితమైన షెడ్యూల్ కోసం మీ ఆశా వర్కర్ లేదా PHCని అడగండి.",
+    hi:"बच्चों को सरकारी शेड्यूल के अनुसार BCG, पोलियो, DPT, खसरा जैसे टीकों की श्रृंखला चाहिए, जो आमतौर पर स्थानीय स्वास्थ्य केंद्र में मुफ्त मिलते हैं। सही शेड्यूल के लिए अपनी आशा कार्यकर्ता या PHC से पूछें." },
+  { keys:['choking','stuck in throat','दम घुटना','గొంతులో ఇరుక్కుంది'], en:"If someone is choking but can still cough or speak, encourage them to keep coughing. If they cannot breathe, speak, or cough, give firm back blows between the shoulder blades — and get emergency help immediately.",
+    te:"ఎవరైనా ఉక్కిరిబిక్కిరి అవుతూ దగ్గగలిగితే, దగ్గు కొనసాగించమని ప్రోత్సహించండి. శ్వాస తీసుకోలేకపోతే, మాట్లాడలేకపోతే, దగ్గలేకపోతే భుజం ఎముకల మధ్య గట్టిగా వీపుపై కొట్టండి — వెంటనే అత్యవసర సహాయం తీసుకోండి.",
+    hi:"अगर किसी का दम घुट रहा हो पर वह खांस/बोल पा रहा हो, तो उसे खांसते रहने को कहें। अगर वह सांस, बोल या खांस नहीं पा रहा, तो कंधे की हड्डियों के बीच ज़ोर से पीठ पर थपथपाएं — और तुरंत आपातकालीन मदद लें." },
+  { keys:['constipation','कब्ज','మలబద్ధకం'], en:"For mild constipation: drink more water, eat fibre-rich food like vegetables, fruits, and whole grains, and stay physically active. See a doctor if it lasts more than a week, or comes with severe pain, bloating, or blood in stool.",
+    te:"తేలికపాటి మలబద్ధకానికి: ఎక్కువ నీరు తాగండి, కూరగాయలు, పండ్లు వంటి ఫైబర్ ఎక్కువ ఉన్న ఆహారం తినండి, శారీరకంగా చురుకుగా ఉండండి. వారం కంటే ఎక్కువ కొనసాగితే లేదా తీవ్రమైన నొప్పి, ఉబ్బరం, మలంలో రక్తం ఉంటే డాక్టర్‌ని కలవండి.",
+    hi:"हल्की कब्ज़ में ज़्यादा पानी पिएं, सब्ज़ी-फल-साबुत अनाज जैसा फाइबर युक्त भोजन लें, सक्रिय रहें। एक हफ्ते से ज़्यादा रहे, या तेज़ दर्द, पेट फूलना, मल में खून हो तो डॉक्टर से मिलें." },
+  { keys:['urine burning','urination pain','uti','burning urination','पेशाब में जलन','मूत्र संक्रमण','మూత్రవిసర్జనలో మంట'], en:"For burning or pain during urination: drink plenty of water and clean fluids, urinate often, and maintain hygiene. See a health worker if there is fever, blood in urine, back pain, or symptoms last more than a day — this may need antibiotics.",
+    te:"మూత్రవిసర్జనలో మంట/నొప్పికి: ఎక్కువ నీరు, శుభ్రమైన ద్రవాలు తాగండి, తరచుగా మూత్రవిసర్జన చేయండి, పరిశుభ్రత పాటించండి. జ్వరం, మూత్రంలో రక్తం, నడుము నొప్పి, లేదా ఒక రోజు కంటే ఎక్కువ లక్షణాలు ఉంటే వైద్య సహాయకుడిని కలవండి — యాంటీబయాటిక్స్ అవసరం కావచ్చు.",
+    hi:"पेशाब में जलन/दर्द होने पर खूब पानी व साफ तरल पिएं, बार-बार पेशाब करें, सफाई रखें। बुखार, पेशाब में खून, कमर दर्द, या एक दिन से ज़्यादा लक्षण रहें तो स्वास्थ्यकर्मी से मिलें — एंटीबायोटिक की ज़रूरत हो सकती है." },
+  { keys:['periods','menstrual','menstruation','period pain','मासिक धर्म','पीरियड','నెలసరి','పీరియడ్స్'], en:"For mild period pain: a warm compress on the lower abdomen, rest, and light exercise can help. See a doctor for very heavy bleeding, severe pain that stops daily activity, or periods that suddenly become irregular.",
+    te:"తేలికపాటి పీరియడ్ నొప్పికి: కడుపు దిగువ భాగంపై గోరువెచ్చని కంప్రెస్, విశ్రాంతి, తేలికపాటి వ్యాయామం సహాయపడవచ్చు. చాలా ఎక్కువ రక్తస్రావం, రోజువారీ పనులను ఆపేసేంత తీవ్రమైన నొప్పి, లేదా అకస్మాత్తుగా క్రమరహితంగా మారితే డాక్టర్‌ని కలవండి.",
+    hi:"हल्के पीरियड दर्द में पेट के निचले हिस्से पर गुनगुनी सिकाई, आराम व हल्की एक्सरसाइज़ मददगार है। बहुत ज़्यादा रक्तस्राव, रोज़मर्रा रोकने वाला तेज़ दर्द, या अचानक अनियमित पीरियड हों तो डॉक्टर से मिलें." },
+  { keys:['food poisoning','खराब खाना','ఆహార విషప్రయోగం'], en:"For suspected food poisoning: stop eating the suspected food, sip ORS or clean fluids often to avoid dehydration, and rest. Seek urgent care for repeated vomiting, blood in vomit/stool, high fever, or signs of dehydration.",
+    te:"ఆహార విషప్రయోగం అనుమానం ఉంటే: అనుమానిత ఆహారం తినడం ఆపండి, డీహైడ్రేషన్ రాకుండా ORS లేదా శుభ్రమైన ద్రవాలు తరచుగా తీసుకోండి, విశ్రాంతి తీసుకోండి. పదేపదే వాంతులు, వాంతి/మలంలో రక్తం, అధిక జ్వరం, లేదా డీహైడ్రేషన్ లక్షణాలు ఉంటే వెంటనే వైద్య సహాయం తీసుకోండి.",
+    hi:"फूड पॉइज़निंग का शक हो तो संदिग्ध खाना बंद करें, डिहाइड्रेशन से बचने के लिए ORS/साफ तरल बार-बार लें, आराम करें। बार-बार उल्टी, उल्टी/मल में खून, तेज़ बुखार, या डिहाइड्रेशन के लक्षण हों तो तुरंत मदद लें." },
+  { keys:['dizziness','vertigo','giddiness','चक्कर आना','తలతిరగడం'], en:"For occasional mild dizziness: sit or lie down until it passes, drink water, and avoid sudden movements. Seek urgent care if dizziness comes with chest pain, slurred speech, weakness on one side, or fainting.",
+    te:"అప్పుడప్పుడు తేలికపాటి తలతిరగడానికి: అది తగ్గే వరకు కూర్చోండి లేదా పడుకోండి, నీరు తాగండి, ఆకస్మిక కదలికలు మానుకోండి. ఛాతీ నొప్పి, మాట తడబడటం, ఒక వైపు బలహీనత, లేదా మూర్ఛపోవడంతో పాటు తలతిరిగితే వెంటనే వైద్య సహాయం తీసుకోండి.",
+    hi:"कभी-कभार हल्के चक्कर में ठीक होने तक बैठें या लेटें, पानी पिएं, अचानक हरकत न करें। सीने में दर्द, बोलने में लड़खड़ाहट, एक तरफ कमज़ोरी, या बेहोशी के साथ चक्कर आए तो तुरंत मदद लें." },
+  { keys:['sprain','twisted ankle','sprained','मोच','బెణుకు'], en:"For a sprain: follow R.I.C.E. — Rest the area, apply Ice wrapped in cloth, use gentle Compression with a bandage, and Elevate the limb. See a doctor if you can't bear weight, swelling is severe, or pain doesn't improve in a few days.",
+    te:"బెణుకుకు: విశ్రాంతి తీసుకోండి, గుడ్డలో చుట్టిన మంచు వేయండి, బ్యాండేజ్‌తో మెల్లగా కుదించండి, అవయవాన్ని పైకి ఉంచండి. బరువు మోయలేకపోతే, తీవ్రమైన వాపు, లేదా కొన్ని రోజుల్లో నొప్పి తగ్గకపోతే డాక్టర్‌ని కలవండి.",
+    hi:"मोच में R.I.C.E. अपनाएं — आराम करें, कपड़े में लपेटी बर्फ लगाएं, पट्टी से हल्का दबाव दें, अंग को ऊपर रखें। वज़न न सह पाएं, सूजन ज़्यादा हो, या कुछ दिनों में दर्द कम न हो तो डॉक्टर से मिलें." },
+  { keys:['jaundice','yellow eyes','पीलिया','కామెర్లు'], en:"Yellowing of the eyes or skin (jaundice) needs medical attention — it can be a sign of liver problems or infection. Rest, stay hydrated, avoid alcohol and fatty food, and see a doctor for tests as soon as possible.",
+    te:"కళ్ళు లేదా చర్మం పసుపు రంగులోకి మారడం (కామెర్లు) వైద్య సహాయం అవసరం — ఇది కాలేయ సమస్యలు లేదా ఇన్ఫెక్షన్ సంకేతం కావచ్చు. విశ్రాంతి తీసుకోండి, నీరు తాగండి, మద్యం, నూనె ఆహారం మానుకోండి, వీలైనంత త్వరగా పరీక్షల కోసం డాక్టర్‌ని కలవండి.",
+    hi:"आंखों/त्वचा का पीला पड़ना (पीलिया) चिकित्सीय ध्यान चाहता है — यह लिवर समस्या या संक्रमण का संकेत हो सकता है। आराम करें, पानी पिएं, शराब व तला भोजन न लें, जल्द से जल्द जांच के लिए डॉक्टर से मिलें." },
+  { keys:['tuberculosis','tb','persistent cough','टीबी','క్షయ'], en:"A cough lasting more than 2-3 weeks, especially with weight loss, night sweats, or blood in sputum, could be tuberculosis (TB). TB is curable with a full course of medicines from a government health centre, usually free. Get tested promptly and avoid stopping treatment early.",
+    te:"2-3 వారాల కంటే ఎక్కువ దగ్గు, ముఖ్యంగా బరువు తగ్గడం, రాత్రి చెమటలు, లేదా కఫంలో రక్తంతో ఉంటే క్షయ (TB) కావచ్చు. TB పూర్తి మందుల కోర్సుతో నయమవుతుంది, ప్రభుత్వ ఆరోగ్య కేంద్రంలో సాధారణంగా ఉచితం. వెంటనే పరీక్ష చేయించుకోండి, చికిత్స మధ్యలో ఆపవద్దు.",
+    hi:"2-3 हफ्ते से ज़्यादा खांसी, खासकर वज़न घटना, रात में पसीना, या बलगम में खून हो तो यह टीबी हो सकती है। टीबी सरकारी स्वास्थ्य केंद्र से मिलने वाली दवाओं के पूरे कोर्स से ठीक हो जाती है, आमतौर पर मुफ्त। जल्द जांच कराएं, इलाज बीच में न रोकें." },
+  { keys:['piles','hemorrhoids','बवासीर','మూలవ్యాధి'], en:"For mild piles (hemorrhoids): eat more fibre, drink plenty of water, avoid straining during toilet, and try a warm sitz bath. See a doctor for bleeding, a lump that doesn't go back in, or ongoing pain.",
+    te:"తేలికపాటి మూలవ్యాధికి: ఎక్కువ ఫైబర్ తినండి, ఎక్కువ నీరు తాగండి, మల విసర్జన సమయంలో ఒత్తిడి తేవద్దు, గోరువెచ్చని నీటిలో కూర్చోండి. రక్తస్రావం, తిరిగి లోపలికి వెళ్లని బద్దె, లేదా కొనసాగుతున్న నొప్పి ఉంటే డాక్టర్‌ని కలవండి.",
+    hi:"हल्की बवासीर में ज़्यादा फाइबर लें, खूब पानी पिएं, शौच में ज़ोर न लगाएं, गुनगुने पानी में बैठें। रक्तस्राव, वापस अंदर न जाने वाली गांठ, या लगातार दर्द हो तो डॉक्टर से मिलें." },
+  { keys:['mouth ulcer','mouth sore','मुंह में छाले','నోటి పుండ్లు'], en:"For mild mouth ulcers: rinse with warm salt water, avoid spicy/acidic food, and maintain oral hygiene. See a doctor if ulcers last more than 2 weeks, are very painful, or keep recurring.",
+    te:"తేలికపాటి నోటి పుండ్లకు: గోరువెచ్చని ఉప్పు నీటితో పుక్కిలించండి, కారం/పుల్లని ఆహారం మానుకోండి, నోటి పరిశుభ్రత పాటించండి. పుండ్లు 2 వారాల కంటే ఎక్కువ ఉంటే, చాలా నొప్పిగా ఉంటే, లేదా పదేపదే వస్తే డాక్టర్‌ని కలవండి.",
+    hi:"हल्के मुंह के छालों में गुनगुने नमक पानी से कुल्ला करें, मसालेदार/खट्टा भोजन न लें, मुंह की सफाई रखें। छाले 2 हफ्ते से ज़्यादा रहें, बहुत दर्दनाक हों, या बार-बार हों तो डॉक्टर से मिलें." },
+  { keys:['sunburn','धूप से जलना','ఎండ కాలిన'], en:"For sunburn: move out of the sun, cool the skin with a damp cloth, apply aloe vera or a mild moisturiser, and drink extra water. See a doctor for blistering, fever, or widespread severe burns.",
+    te:"ఎండ వల్ల చర్మం కాలితే: ఎండ నుండి తప్పుకోండి, తడి గుడ్డతో చర్మాన్ని చల్లార్చండి, కలబంద లేదా తేలికపాటి మాయిశ్చరైజర్ వాడండి, ఎక్కువ నీరు తాగండి. బొబ్బలు, జ్వరం, లేదా విస్తృత తీవ్రమైన కాలిన గాయాలు ఉంటే డాక్టర్‌ని కలవండి.",
+    hi:"धूप से जलने पर धूप से हटें, गीले कपड़े से त्वचा ठंडी करें, एलोवेरा या हल्का मॉइस्चराइज़र लगाएं, ज़्यादा पानी पिएं। छाले, बुखार, या फैली गंभीर जलन हो तो डॉक्टर से मिलें." },
+  { keys:['fainting','fainted','blackout','बेहोशी आना','మూర్ఛపోవడం'], en:"If someone feels faint: help them lie down and raise their legs, loosen tight clothing, and ensure fresh air. If they actually lose consciousness even briefly, or fainting repeats, get medical help — this needs proper evaluation.",
+    te:"ఎవరైనా మూర్ఛపోతున్నట్లు అనిపిస్తే: వారిని పడుకోబెట్టి, కాళ్ళను పైకి లేపండి, గట్టి బట్టలు వదులు చేయండి, తాజా గాలి అందేలా చూడండి. కొద్ది సేపు అయినా స్పృహ కోల్పోతే, లేదా పదేపదే జరిగితే వైద్య సహాయం తీసుకోండి.",
+    hi:"किसी को बेहोशी जैसा महसूस हो तो उसे लिटाएं, पैर ऊपर उठाएं, तंग कपड़े ढीले करें, ताज़ी हवा दें। अगर वाकई थोड़ी देर के लिए भी होश खोए, या बार-बार हो, तो चिकित्सा सहायता लें." },
+  { keys:['newborn','baby care','shishu','नवजात','నవజాత శిశువు'], en:"Newborn care basics: keep the baby warm and clean, encourage frequent breastfeeding, keep the umbilical cord area dry, and complete vaccinations on schedule. See a health worker urgently if the baby feeds poorly, is unusually sleepy, has a fever, or breathes fast.",
+    te:"నవజాత శిశు సంరక్షణ: శిశువును వెచ్చగా, శుభ్రంగా ఉంచండి, తరచుగా తల్లిపాలు ఇవ్వండి, బొడ్డు తాడు ప్రాంతాన్ని పొడిగా ఉంచండి, టీకాలు షెడ్యూల్ ప్రకారం పూర్తి చేయండి. శిశువు సరిగా తినకపోతే, అసాధారణంగా నిద్రపోతుంటే, జ్వరం ఉంటే, లేదా వేగంగా శ్వాస తీసుకుంటే వెంటనే వైద్య సహాయకుడిని కలవండి.",
+    hi:"नवजात की देखभाल: शिशु को गर्म व साफ रखें, बार-बार स्तनपान कराएं, नाभि की जगह सूखी रखें, टीके समय पर पूरे कराएं। शिशु ठीक से न पिए, असामान्य नींद में हो, बुखार हो, या तेज़ सांस ले तो तुरंत स्वास्थ्यकर्मी से मिलें." },
+  { keys:['breastfeeding','breast feeding','stanpan','स्तनपान','తల్లిపాలు'], en:"Exclusive breastfeeding is recommended for the first 6 months. Feed on demand, ensure a good latch, and eat a nutritious diet yourself while breastfeeding. Contact a health worker for painful/cracked nipples, low milk supply concerns, or if the baby isn't gaining weight.",
+    te:"మొదటి 6 నెలలు కేవలం తల్లిపాలు ఇవ్వడం మంచిది. శిశువు కోరినప్పుడు పాలివ్వండి, సరైన లాచింగ్ ఉండేలా చూడండి, మీరు కూడా పోషకాహారం తీసుకోండి. పాలిచ్చే చనుమొనలు నొప్పిగా/పగుళ్లు ఉంటే, పాలు తక్కువగా ఉంటే, లేదా శిశువు బరువు పెరగకపోతే వైద్య సహాయకుడిని సంప్రదించండి.",
+    hi:"पहले 6 महीने केवल स्तनपान की सलाह दी जाती है। मांगने पर दूध पिलाएं, सही लैचिंग सुनिश्चित करें, खुद पौष्टिक आहार लें। दर्दनाक/फटे निप्पल, दूध कम आने की चिंता, या बच्चे का वज़न न बढ़े तो स्वास्थ्यकर्मी से संपर्क करें." },
+  { keys:['family planning','contraception','birth control','परिवार नियोजन','గర్భనిరోధక'], en:"Several family planning options are available free or low-cost through government health centres, including pills, condoms, IUDs, and injections. An ANM or ASHA worker can help you choose what suits your health and family plans.",
+    te:"ప్రభుత్వ ఆరోగ్య కేంద్రాల ద్వారా మాత్రలు, కండోమ్‌లు, IUD, ఇంజెక్షన్లు వంటి అనేక కుటుంబ నియంత్రణ ఎంపికలు ఉచితంగా లేదా తక్కువ ఖర్చుతో లభిస్తాయి. మీకు సరిపోయేది ఎంచుకోవడంలో ANM లేదా ఆశా వర్కర్ సహాయం చేయగలరు.",
+    hi:"सरकारी स्वास्थ्य केंद्रों से गोलियां, कंडोम, IUD, इंजेक्शन जैसे कई परिवार नियोजन विकल्प मुफ्त या कम कीमत में उपलब्ध हैं। आपके लिए सही विकल्प चुनने में ANM या आशा कार्यकर्ता मदद कर सकती हैं." },
+  { keys:['quit smoking','quit tobacco','quit alcohol','smoking','tobacco','धूम्रपान छोड़ना','शराब छोड़ना','పొగాకు మానేయడం','మద్యం మానేయడం'], en:"Quitting tobacco or alcohol is one of the best things you can do for your health. Try setting a quit date, telling family for support, avoiding triggers, and asking a health worker about de-addiction support available in your area.",
+    te:"పొగాకు లేదా మద్యం మానేయడం మీ ఆరోగ్యానికి చేయగలిగే ఉత్తమమైన పనుల్లో ఒకటి. మానే తేదీ నిర్ణయించుకోండి, కుటుంబానికి చెప్పి మద్దతు తీసుకోండి, మీ ప్రాంతంలో లభించే వ్యసన విముక్తి సహాయం గురించి వైద్య సహాయకుడిని అడగండి.",
+    hi:"तंबाकू या शराब छोड़ना आपकी सेहत के लिए सबसे अच्छे कामों में से एक है। छोड़ने की तारीख तय करें, परिवार को बताकर सहयोग लें, और अपने क्षेत्र में उपलब्ध नशा-मुक्ति सहायता के बारे में स्वास्थ्यकर्मी से पूछें." },
+  { keys:['lice','scabies','जूं','खुजली रोग','పేలు','గజ్జి'], en:"For head lice or scabies (itchy skin infection): wash clothes and bedding in hot water, keep nails short, and use a treatment recommended by a pharmacist or health worker for the whole affected household to prevent it spreading.",
+    te:"తలపేలు లేదా గజ్జి (దురద చర్మ ఇన్ఫెక్షన్) కోసం: బట్టలు, పరుపులను వేడి నీటిలో ఉతకండి, గోళ్లు చిన్నగా ఉంచండి, వ్యాప్తి చెందకుండా ఉండేందుకు మొత్తం కుటుంబానికి ఫార్మసిస్ట్ లేదా వైద్య సహాయకుడు సూచించిన చికిత్స వాడండి.",
+    hi:"सिर की जूं या खुजली रोग (स्केबीज़) के लिए कपड़े-बिस्तर गर्म पानी में धोएं, नाखून छोटे रखें, फैलने से रोकने के लिए पूरे परिवार के लिए फार्मासिस्ट/स्वास्थ्यकर्मी द्वारा बताया इलाज करें." },
+  { keys:['malnutrition','child weight','underweight child','कुपोषण','పోషకాహార లోపం'], en:"For a child who seems underweight or isn't growing well: ensure frequent, energy and protein-rich meals (milk, eggs, pulses, ground nuts), and get regular growth checks at the anganwadi centre. See a health worker if the child has very low weight, swelling, or repeated illness.",
+    te:"బరువు తక్కువగా ఉన్న లేదా సరిగా ఎదగని పిల్లల కోసం: తరచుగా శక్తి, ప్రొటీన్ ఎక్కువగా ఉన్న ఆహారం (పాలు, గుడ్లు, పప్పులు, వేరుశనగలు) ఇవ్వండి, అంగన్‌వాడీ కేంద్రంలో క్రమం తప్పకుండా ఎదుగుదల పరీక్షలు చేయించండి. చాలా తక్కువ బరువు, వాపు, లేదా పదేపదే అనారోగ్యం ఉంటే వైద్య సహాయకుడిని కలవండి.",
+    hi:"कम वज़न या ठीक से न बढ़ने वाले बच्चे के लिए बार-बार ऊर्जा व प्रोटीन युक्त भोजन (दूध, अंडे, दालें, मूंगफली) दें, आंगनवाड़ी केंद्र में नियमित वृद्धि जांच कराएं। बहुत कम वज़न, सूजन, या बार-बार बीमारी हो तो स्वास्थ्यकर्मी से मिलें." }
+];
+const ESCALATE_KEYS = ['chest pain','can\'t breathe','cannot breathe','difficulty breathing','unconscious','not breathing','heavy bleeding','severe bleeding','uncontrolled bleeding','snake bite','suicide','kill myself','self harm','poison','poisoning','seizure','fit','stroke','heart attack','severe burn','electric shock','drowning','anaphylaxis','severe allergic','in labor','labour pain','blue lips','turning blue','overdose','broken bone','fracture','head injury','सांस नहीं','सीने में दर्द','बेहोश','ज़हर','दौरा','ఛాతీ నొప్పి','శ్వాస ఆడటం లేదు','స్పృహ లేదు','విషం'];
+
+function findAnswer(text){
+  const low = text.toLowerCase();
+  for(const k of ESCALATE_KEYS){ if(low.includes(k.toLowerCase())) return {escalate:true}; }
+  let best = null, bestScore = 0;
+  for(const entry of KB){
+    let score = 0;
+    for(const key of entry.keys){ if(low.includes(key.toLowerCase())) score++; }
+    if(score > bestScore){ bestScore = score; best = entry; }
+  }
+  if(best) return {escalate:false, text: best[lang] || best.en};
+  return null;
+}
+
+const chatWindow = document.getElementById('chatWindow');
+function addMsg(text, cls){
+  const d = document.createElement('div');
+  d.className = 'msg '+cls;
+  d.innerHTML = text;
+  chatWindow.appendChild(d);
+  chatWindow.scrollTop = chatWindow.scrollHeight;
+  return d;
+}
+function speak(text){
+  if(!document.getElementById('speakToggle').checked) return;
+  if(!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/<[^>]*>/g,''));
+  u.lang = lang==='te' ? 'te-IN' : lang==='hi' ? 'hi-IN' : 'en-IN';
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+function botReply(userText){
+  const res = findAnswer(userText);
+  if(!res){
+    const fallback = { en:"I don't have specific guidance on that exact wording yet — try describing the main symptom (e.g. \"fever\", \"stomach pain\", \"rash\"), or tap a topic below. For anything concerning, it's best to speak with a healthcare worker.",
+      te:"ఈ ఖచ్చితమైన పదాలపై నా వద్ద నిర్దిష్ట సమాచారం లేదు — ప్రధాన లక్షణం చెప్పండి (ఉదా. \"జ్వరం\", \"కడుపు నొప్పి\", \"దద్దుర్లు\"), లేదా కింద ఒక అంశాన్ని నొక్కండి. ఏదైనా ఆందోళనకరమైతే వైద్య సహాయకుడిని సంప్రదించండి.",
+      hi:"इस सटीक शब्द पर मेरे पास जानकारी नहीं है — मुख्य लक्षण बताएं (जैसे \"बुखार\", \"पेट दर्द\", \"दाने\"), या नीचे कोई विषय दबाएं। किसी भी चिंता की स्थिति में स्वास्थ्यकर्मी से बात करें।" }[lang];
+    addMsg(fallback, 'bot'); speak(fallback); return;
+  }
+  if(res.escalate){
+    const msg = `<strong>${t('escalateTitle')}</strong><br>` + { en:"Please contact emergency services or a healthcare professional right away.",
+      te:"దయచేసి వెంటనే అత్యవసర సేవలు లేదా వైద్య నిపుణుడిని సంప్రదించండి.",
+      hi:"कृपया तुरंत आपातकालीन सेवा या स्वास्थ्य विशेषज्ञ से संपर्क करें." }[lang] +
+      `<br><button class="btn danger small" style="margin-top:8px" onclick="switchTab('emergency')">🚨 ${t('sos')}</button>`;
+    addMsg(msg, 'escalate');
+    speak(t('escalateTitle'));
+  } else {
+    addMsg(res.text, 'bot');
+    speak(res.text);
+  }
+}
+function sendMessage(){
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  addMsg(text.replace(/</g,'&lt;'), 'user');
+  input.value = '';
+  setTimeout(()=>botReply(text), 350);
+}
+function buildChips(){
+  const words = { en:['Fever','Cough','Loose motion','Bleeding','Burn','Insect bite','Snake bite','Sprain','Stomach pain','Rash','BP','Diabetes','Child fever','TB','Newborn care','Stress'],
+    te:['జ్వరం','దగ్గు','విరేచనాలు','రక్తస్రావం','కాలిన గాయం','కీటకం కుట్టడం','పాము కాటు','బెణుకు','కడుపు నొప్పి','దద్దుర్లు','బీపీ','షుగర్','పిల్లల జ్వరం','క్షయ','నవజాత శిశు సంరక్షణ','ఒత్తిడి'],
+    hi:['बुखार','खांसी','दस्त','खून बहना','जलना','कीड़े का काटना','सांप का काटना','मोच','पेट दर्द','दाने','बीपी','शुगर','बच्चे को बुखार','टीबी','नवजात देखभाल','तनाव'] }[lang];
+  const row = document.getElementById('chipRow');
+  row.innerHTML = '';
+  words.forEach(w=>{
+    const c = document.createElement('button');
+    c.className='chip'; c.textContent = w;
+    c.onclick = ()=>{ document.getElementById('chatInput').value = w; sendMessage(); };
+    row.appendChild(c);
+  });
+}
+function initChat(){
+  chatWindow.innerHTML = '';
+  addMsg(t('chatGreeting'), 'bot');
+  buildChips();
+}
+
+/* Voice input (Web Speech API) */
+let recog = null, listening = false;
+function setupSpeech(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return null;
+  const r = new SR();
+  r.continuous = false; r.interimResults = false;
+  r.onresult = (e)=>{
+    const text = e.results[0][0].transcript;
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+  };
+  r.onend = ()=> setListening(false);
+  r.onerror = ()=> setListening(false);
+  return r;
+}
+function setListening(on){
+  listening = on;
+  document.getElementById('beaconBtn').classList.toggle('listening', on);
+  document.getElementById('micBtn').classList.toggle('on', on);
+}
+function startListen(){
+  if(!recog){ recog = setupSpeech(); }
+  if(!recog){ alert('Voice input is not supported in this browser. Please type your question.'); return; }
+  recog.lang = lang==='te' ? 'te-IN' : lang==='hi' ? 'hi-IN' : 'en-IN';
+  try{ recog.start(); setListening(true); }catch(e){}
+}
+function toggleMic(){ listening ? recog && recog.stop() : startListen(); }
+document.getElementById('beaconBtn').addEventListener('click', toggleMic);
+
+/* ============================================================
+   LOCATOR
+============================================================ */
+const FACILITIES = [
+  {name:"Primary Health Centre (PHC) Tekkali", type:"PHC", lat:18.6167, lng:84.2333, phone:"18004252525"},
+  {name:"Government Area Hospital, Srikakulam", type:"Government Hospital", lat:18.2949, lng:83.8938, phone:"18004252525"},
+  {name:"Community Health Centre, Palasa", type:"CHC", lat:18.7726, lng:84.4103, phone:"18004252525"},
+  {name:"District Hospital, Srikakulam", type:"District Hospital", lat:18.2969, lng:83.8977, phone:"18004252525"},
+  {name:"Sub-Centre, Naupada", type:"Sub-Centre", lat:18.7333, lng:84.3833, phone:"18004252525"},
+  {name:"PHC Sompeta", type:"PHC", lat:18.9333, lng:84.5833, phone:"18004252525"},
+];
+function haversine(lat1,lng1,lat2,lng2){
+  const R=6371, toRad = d=>d*Math.PI/180;
+  const dLat = toRad(lat2-lat1), dLng = toRad(lng2-lng1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLng/2)**2;
+  return R * 2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+let userCoords = null;
+function renderFacilities(){
+  const list = document.getElementById('facilityList');
+  let items = FACILITIES.map(f=>({...f}));
+  if(userCoords){
+    items.forEach(f=> f.dist = haversine(userCoords.lat, userCoords.lng, f.lat, f.lng));
+    items.sort((a,b)=>a.dist-b.dist);
+  }
+  list.innerHTML = items.map(f=>`
+    <div class="facility">
+      <div>
+        <h3 style="font-size:.95rem;margin-bottom:2px;">${f.name}</h3>
+        <div class="meta">${f.type}${f.dist!=null ? ' · '+f.dist.toFixed(1)+' km away' : ''}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+        ${f.dist!=null?`<span class="distance">${f.dist.toFixed(1)} km</span>`:''}
+        <div style="display:flex;gap:6px;">
+          <a class="btn small secondary" href="tel:${f.phone}">${t('callBtn')}</a>
+          <a class="btn small" target="_blank" href="https://www.openstreetmap.org/directions?to=${f.lat}%2C${f.lng}">${t('directionsBtn')}</a>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function initMap(coords){
+  window.__mapInit = true;
+  const c = coords || {lat:18.6167, lng:84.2333};
+  const d = 0.25;
+  const bbox = `${c.lng-d}%2C${c.lat-d}%2C${c.lng+d}%2C${c.lat+d}`;
+  document.getElementById('mapFrame').src = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${c.lat}%2C${c.lng}`;
+  renderFacilities();
+}
+function useMyLocation(){
+  if(!navigator.geolocation){ alert('Location is not available on this device/browser.'); return; }
+  navigator.geolocation.getCurrentPosition(pos=>{
+    userCoords = {lat:pos.coords.latitude, lng:pos.coords.longitude};
+    initMap(userCoords);
+  }, ()=>{ alert('Could not get your location. Showing default area.'); initMap(); });
+}
+document.getElementById('locatorSearch').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){
+    // simple text search across mock facility names/types (no external geocoding key available)
+    renderFacilities();
+  }
+});
+
+/* ============================================================
+   APPOINTMENTS
+============================================================ */
+function renderAppointments(){
+  const items = store.get('appointments', []);
+  const el = document.getElementById('apptList');
+  el.innerHTML = items.length ? items.map((a,i)=>`
+    <div class="list-item">
+      <div>
+        <h3>${a.facility}</h3>
+        <div class="meta">${a.reason||''} ${a.date?(' · '+a.date):''} ${a.time?(' '+a.time):''}</div>
+        <span class="tag ${a.status}">${t(a.status)}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${a.status!=='completed'?`<button class="btn small secondary" onclick="advanceAppt(${i})">${a.status==='requested'?'✓':t('markDone')}</button>`:''}
+        <button class="btn small danger" onclick="removeAppt(${i})">${t('deleteBtn')}</button>
+      </div>
+    </div>`).join('') : `<div class="empty">${t('apptEmpty')}</div>`;
+}
+function addAppointment(){
+  const facility = document.getElementById('apptFacility').value.trim();
+  if(!facility) return;
+  const items = store.get('appointments', []);
+  items.unshift({ facility, reason: document.getElementById('apptReason').value.trim(),
+    date: document.getElementById('apptDate').value, time: document.getElementById('apptTime').value, status:'requested' });
+  store.set('appointments', items);
+  document.getElementById('apptFacility').value=''; document.getElementById('apptReason').value='';
+  document.getElementById('apptDate').value=''; document.getElementById('apptTime').value='';
+  renderAppointments();
+}
+function advanceAppt(i){
+  const items = store.get('appointments', []);
+  items[i].status = items[i].status==='requested' ? 'confirmed' : 'completed';
+  store.set('appointments', items); renderAppointments();
+}
+function removeAppt(i){ const items = store.get('appointments', []); items.splice(i,1); store.set('appointments', items); renderAppointments(); }
+
+/* ============================================================
+   REMINDERS
+============================================================ */
+function renderReminders(){
+  const items = store.get('reminders', []);
+  const el = document.getElementById('remList');
+  el.innerHTML = items.length ? items.map((r,i)=>`
+    <div class="list-item">
+      <div>
+        <h3>${r.title}</h3>
+        <div class="meta">${r.time}${r.daily?' · daily':''}</div>
+        <span class="tag ${r.type}">${r.type==='med'?t('remTypeMed'):t('remTypeAppt')}</span>
+      </div>
+      <button class="btn small danger" onclick="removeReminder(${i})">${t('deleteBtn')}</button>
+    </div>`).join('') : `<div class="empty">${t('remEmpty')}</div>`;
+}
+function addReminder(){
+  const title = document.getElementById('remTitle').value.trim();
+  const time = document.getElementById('remTime').value;
+  if(!title || !time) return;
+  const items = store.get('reminders', []);
+  items.push({ title, type: document.getElementById('remType').value, time, daily: document.getElementById('remDaily').checked, firedOn:null });
+  store.set('reminders', items);
+  document.getElementById('remTitle').value=''; document.getElementById('remTime').value='';
+  renderReminders();
+}
+function removeReminder(i){ const items = store.get('reminders', []); items.splice(i,1); store.set('reminders', items); renderReminders(); }
+function checkReminders(){
+  const now = new Date();
+  const hhmm = now.toTimeString().slice(0,5);
+  const today = now.toDateString();
+  const items = store.get('reminders', []);
+  let changed = false;
+  items.forEach(r=>{
+    if(r.time===hhmm && r.firedOn!==today){
+      r.firedOn = today; changed = true;
+      notifyReminder(r);
+      if(!r.daily){ /* one-time reminders remain listed but won't refire same day */ }
+    }
+  });
+  if(changed) store.set('reminders', items);
+}
+function notifyReminder(r){
+  const label = (r.type==='med'? '💊 ' : '🗓️ ') + r.title;
+  if('Notification' in window && Notification.permission==='granted'){
+    new Notification('Aarogya Sathi', { body: label });
+  }
+  if(document.getElementById('speakToggle') && document.getElementById('speakToggle').checked){
+    speak(label);
+  }
+  switchTab('reminders');
+}
+if('Notification' in window && Notification.permission==='default'){
+  // ask politely, non-blocking
+  setTimeout(()=>{ try{ Notification.requestPermission(); }catch(e){} }, 4000);
+}
+setInterval(checkReminders, 20000);
+
+/* ============================================================
+   RECORDS
+============================================================ */
+function renderRecords(){
+  const items = store.get('records', []);
+  const el = document.getElementById('recList');
+  const typeLabel = {prescription:'recTypePres', lab:'recTypeLab', vaccination:'recTypeVac', note:'recTypeNote'};
+  el.innerHTML = items.length ? items.map((r,i)=>`
+    <div class="list-item">
+      <div>
+        <h3>${t(typeLabel[r.rtype])}${r.date? ' · '+r.date:''}</h3>
+        <div class="meta">${r.details||''}</div>
+        ${r.image?`<img src="${r.image}" style="max-width:120px;border-radius:8px;margin-top:6px;display:block;">`:''}
+      </div>
+      <button class="btn small danger" onclick="removeRecord(${i})">${t('deleteBtn')}</button>
+    </div>`).join('') : `<div class="empty">${t('recEmpty')}</div>`;
+}
+function addRecord(){
+  const details = document.getElementById('recDetails').value.trim();
+  const rtype = document.getElementById('recType').value;
+  const date = document.getElementById('recDate').value;
+  const fileInput = document.getElementById('recImage');
+  const items = store.get('records', []);
+  const finalize = (imgData)=>{
+    items.unshift({ rtype, date, details, image: imgData||null });
+    store.set('records', items);
+    document.getElementById('recDetails').value=''; document.getElementById('recDate').value=''; fileInput.value='';
+    renderRecords();
+  };
+  if(fileInput.files && fileInput.files[0]){
+    const reader = new FileReader();
+    reader.onload = ()=> finalize(reader.result);
+    reader.readAsDataURL(fileInput.files[0]);
+  } else { finalize(null); }
+}
+function removeRecord(i){ const items = store.get('records', []); items.splice(i,1); store.set('records', items); renderRecords(); }
+
+/* ============================================================
+   EMERGENCY
+============================================================ */
+const QUICK_NUMBERS = [ {label:'Ambulance', num:'108'}, {label:'Health Helpline', num:'104'}, {label:'Emergency', num:'112'} ];
+function renderQuickNumbers(){
+  document.getElementById('quickNumbers').innerHTML = QUICK_NUMBERS.map(n=>
+    `<a class="qd-btn" href="tel:${n.num}">📞 ${n.label} · ${n.num}</a>`).join('');
+}
+function renderContacts(){
+  const items = store.get('contacts', []);
+  const el = document.getElementById('contactList');
+  el.innerHTML = items.length ? items.map((c,i)=>`
+    <div class="list-item">
+      <div><h3>${c.name}</h3><div class="meta">${c.relation||''}</div></div>
+      <div style="display:flex;gap:6px;">
+        <a class="btn small" href="tel:${c.phone}">${t('callBtn')}</a>
+        <button class="btn small danger" onclick="removeContact(${i})">${t('deleteBtn')}</button>
+      </div>
+    </div>`).join('') : `<div class="empty">${t('emgEmpty')}</div>`;
+}
+function addContact(){
+  const name = document.getElementById('contactName').value.trim();
+  const phone = document.getElementById('contactPhone').value.trim();
+  if(!name || !phone) return;
+  const items = store.get('contacts', []);
+  items.push({ name, phone, relation: document.getElementById('contactRelation').value.trim() });
+  store.set('contacts', items);
+  document.getElementById('contactName').value=''; document.getElementById('contactPhone').value=''; document.getElementById('contactRelation').value='';
+  renderContacts();
+}
+function removeContact(i){ const items = store.get('contacts', []); items.splice(i,1); store.set('contacts', items); renderContacts(); }
+function triggerSOS(){
+  switchTab('emergency');
+  speak('Emergency mode. Ambulance number 108.');
+  alert('Emergency numbers and your saved contacts are shown below. Call 108 for an ambulance.');
+}
+function shareLocation(){
+  if(!navigator.geolocation){ alert('Location not available.'); return; }
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const url = `https://www.openstreetmap.org/?mlat=${pos.coords.latitude}&mlon=${pos.coords.longitude}#map=16/${pos.coords.latitude}/${pos.coords.longitude}`;
+    const contacts = store.get('contacts', []);
+    const phone = contacts[0] ? contacts[0].phone : '';
+    window.location.href = `sms:${phone}?body=${encodeURIComponent('This is my current location: '+url)}`;
+  }, ()=> alert('Could not get your location.'));
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+applyI18n();
+initChat();
+</script>
+</body>
+</html>
